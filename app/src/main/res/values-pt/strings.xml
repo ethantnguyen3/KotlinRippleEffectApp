@@ -122,4 +122,59 @@
         <item quantity="one">%d registro</item>
         <item quantity="other">%d registros</item>
     </plurals>
+
+    <!-- login (portuguese is a draft, needs native speaker review) -->
+    <string name="login_tagline">Fortalecendo comunidades por meio do controle financeiro.</string>
+    <string name="login_accounting">CONTABILIDADE</string>
+    <string name="login_welcome">Bem-vindo!</string>
+    <string name="login_subtitle">Entre na conta da sua comunidade para gerenciar seu negócio de água.</string>
+    <string name="login_company_code">Código da Empresa</string>
+    <string name="login_company_code_hint">Digite o código da sua organização</string>
+    <string name="login_company_code_help">Fornecido pela sua organização sem fins lucrativos.</string>
+    <string name="login_community_name">Nome da Comunidade</string>
+    <string name="login_community_name_hint">Digite o nome da sua comunidade</string>
+    <string name="login_country">País</string>
+    <string name="login_country_hint">Selecione seu país</string>
+    <string name="login_continue">Continuar</string>
+    <string name="login_need_help">Precisa de ajuda para acessar sua conta? Fale com o administrador da sua organização.</string>
+    <string name="login_footer">Ripple Effect Accounting • Gestão Financeira Comunitária</string>
+    <string name="login_error_missing">Preencha todos os campos.</string>
+    <string name="country_kenya">Quênia</string>
+    <string name="country_tanzania">Tanzânia</string>
+    <string name="country_guatemala">Guatemala</string>
+    <string name="country_honduras">Honduras</string>
+    <string name="country_ecuador">Equador</string>
+
+    <!-- login: account -->
+    <string name="login_email">E-mail</string>
+    <string name="login_email_hint">voce@exemplo.com</string>
+    <string name="login_password">Senha</string>
+    <string name="login_password_hint">Pelo menos 6 caracteres</string>
+    <string name="login_sign_in">Entrar</string>
+    <string name="login_switch_to_sign_in">Já tem uma conta? Entre</string>
+    <string name="login_switch_to_create">Comunidade nova? Crie uma conta</string>
+    <string name="login_error_email">Digite um e-mail válido.</string>
+    <string name="login_error_password_short">A senha deve ter pelo menos 6 caracteres.</string>
+    <string name="login_error_email_in_use">Já existe uma conta com este e-mail.</string>
+    <string name="login_error_wrong_credentials">E-mail ou senha incorretos.</string>
+    <string name="login_error_network">Sem conexão com a internet. Tente novamente.</string>
+    <string name="login_error_generic">Algo deu errado. Tente novamente.</string>
+
+    <!-- login: community check + create login -->
+    <string name="not_found_title">Não conseguimos verificar sua comunidade</string>
+    <string name="not_found_body">O código da empresa, o nome da comunidade ou o país não correspondem a uma comunidade registrada na sua organização. Fale com o administrador da sua organização.</string>
+    <string name="account_title_create">Crie seu acesso</string>
+    <string name="account_title_sign_in">Entrar</string>
+    <string name="account_create_button">Criar Acesso</string>
+
+    <!-- verify email -->
+    <string name="verify_title">Verifique seu e-mail</string>
+    <string name="verify_body">Enviamos um link para %1$s. Toque no link desse e-mail, depois volte e pressione o botão abaixo.</string>
+    <string name="verify_spam_hint">Não encontrou? Verifique sua pasta de spam ou lixo eletrônico.</string>
+    <string name="verify_done_button">Já verifiquei meu e-mail</string>
+    <string name="verify_not_yet">Seu e-mail ainda não foi verificado. Toque primeiro no link do e-mail.</string>
+    <string name="verify_resend">Reenviar e-mail</string>
+    <string name="verify_resend_wait">Reenviar e-mail (%1$d)</string>
+    <string name="verify_resent">E-mail enviado novamente.</string>
+    <string name="verify_different_account">Usar outro e-mail</string>
 </resources>

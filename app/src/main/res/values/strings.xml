@@ -122,4 +122,59 @@
         <item quantity="one">%d record</item>
         <item quantity="other">%d records</item>
     </plurals>
+
+    <!-- login -->
+    <string name="login_tagline">Empowering communities through financial tracking.</string>
+    <string name="login_accounting">ACCOUNTING</string>
+    <string name="login_welcome">Welcome!</string>
+    <string name="login_subtitle">Sign in to your community account to manage your water business.</string>
+    <string name="login_company_code">Company Code</string>
+    <string name="login_company_code_hint">Enter your organization code</string>
+    <string name="login_company_code_help">Provided by your nonprofit organization.</string>
+    <string name="login_community_name">Community Name</string>
+    <string name="login_community_name_hint">Enter your community name</string>
+    <string name="login_country">Country</string>
+    <string name="login_country_hint">Select your country</string>
+    <string name="login_continue">Continue</string>
+    <string name="login_need_help">Need help accessing your account? Contact your organization administrator.</string>
+    <string name="login_footer">Ripple Effect Accounting • Community Financial Management</string>
+    <string name="login_error_missing">Please fill in all fields.</string>
+    <string name="country_kenya">Kenya</string>
+    <string name="country_tanzania">Tanzania</string>
+    <string name="country_guatemala">Guatemala</string>
+    <string name="country_honduras">Honduras</string>
+    <string name="country_ecuador">Ecuador</string>
+
+    <!-- login: account -->
+    <string name="login_email">Email</string>
+    <string name="login_email_hint">you@example.com</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_hint">At least 6 characters</string>
+    <string name="login_sign_in">Sign In</string>
+    <string name="login_switch_to_sign_in">Already have an account? Sign in</string>
+    <string name="login_switch_to_create">New community? Create an account</string>
+    <string name="login_error_email">Enter a valid email address.</string>
+    <string name="login_error_password_short">Password must be at least 6 characters.</string>
+    <string name="login_error_email_in_use">An account with this email already exists.</string>
+    <string name="login_error_wrong_credentials">Incorrect email or password.</string>
+    <string name="login_error_network">No internet connection. Please try again.</string>
+    <string name="login_error_generic">Something went wrong. Please try again.</string>
+
+    <!-- login: community check + create login -->
+    <string name="not_found_title">We couldn\'t verify your community</string>
+    <string name="not_found_body">The company code, community name, or country doesn\'t match a community registered with your organization. Please contact your organization administrator.</string>
+    <string name="account_title_create">Create your login</string>
+    <string name="account_title_sign_in">Sign in</string>
+    <string name="account_create_button">Create Login</string>
+
+    <!-- verify email -->
+    <string name="verify_title">Check your email</string>
+    <string name="verify_body">We sent a link to %1$s. Tap the link in that email, then come back and press the button below.</string>
+    <string name="verify_spam_hint">Don\'t see it? Check your spam or junk folder.</string>
+    <string name="verify_done_button">I\'ve verified my email</string>
+    <string name="verify_not_yet">Your email isn\'t verified yet. Tap the link in the email first.</string>
+    <string name="verify_resend">Resend email</string>
+    <string name="verify_resend_wait">Resend email (%1$d)</string>
+    <string name="verify_resent">Email sent again.</string>
+    <string name="verify_different_account">Use a different email</string>
 </resources>

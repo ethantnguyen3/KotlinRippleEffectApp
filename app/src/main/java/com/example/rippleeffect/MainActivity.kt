@@ -202,6 +202,17 @@ fun RippleEffectApp() {
     var loadVersion by remember { mutableIntStateOf(0) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var language by remember { mutableStateOf<String?>(null) }
+    // false until the login screen's Continue is tapped
+    // firebase remembers who signed in, so returning users skip the login screen
+    var signedIn by remember { mutableStateOf(AuthRepository.currentUser != null) }
+    // null = still checking, false = signed in but not linked to a community yet, true = ready
+    var hasCommunity by remember { mutableStateOf<Boolean?>(null) }
+    // the community verified on the first screen, waiting for its login to be made
+    var pendingCommunity by remember { mutableStateOf<Community?>(null) }
+    // shows the "contact your organization administrator" screen
+    var showNotFound by remember { mutableStateOf(false) }
+    // false until the email link is tapped. nothing goes to firestore before that
+    var emailVerified by remember { mutableStateOf(AuthRepository.isEmailVerified) }
     val accountingEntries = remember { mutableStateListOf<AccountingEntry>() }
     val savedReports = remember { mutableStateListOf(
         SavedReport(name = "Annual Audit", dateCreated = Date(), status = ReportStatus.COMPLETED, owner = "John Doe", content = "Initial report content..."),
@@ -236,8 +247,50 @@ fun RippleEffectApp() {
         }
     }
 
-    ProvideAppLanguage(language) {
-        Crossfade(targetState = lifecycleState, label = "AppTransition") { state ->
+    // after every sign-in, check whether this account is linked to a community
+    // verification emails go out in the app's language
+    // no pick yet (null) means the phone's language, same as the screens
+    LaunchedEffect(language) { AuthRepository.setLanguage(language ?: Locale.getDefault().language) }
+
+    LaunchedEffect(signedIn, pendingCommunity, emailVerified) {
+        val uid = AuthRepository.currentUser?.uid
+        if (!signedIn || uid == null) return@LaunchedEffect
+        // don't check or connect anything in firestore until the email is verified
+        if (!emailVerified) return@LaunchedEffect
+        hasCommunity = null
+        val linked = CommunityRepository.isLinked(uid).getOrDefault(false)
+        val pending = pendingCommunity
+        hasCommunity = when {
+            linked -> true
+            // doc step 6: connect the new login to the community from the first screen
+            pending != null -> CommunityRepository.link(uid, pending).isSuccess.also { if (!it) pendingCommunity = null }
+            else -> false
+        }
+    }
+
+        ProvideAppLanguage(language) {
+            if (signedIn && !emailVerified) {
+                VerifyEmailScreen(
+                    email = AuthRepository.currentUser?.email ?: "",
+                    onVerified = { emailVerified = true },
+                    onUseDifferentAccount = { AuthRepository.signOut(); signedIn = false; hasCommunity = null }
+                )
+        } else if (signedIn && hasCommunity == null) {
+                LoadingScreen()
+        } else if (showNotFound) {
+            CommunityNotFoundScreen(onBack = { showNotFound = false })
+        } else if (!signedIn && pendingCommunity != null) {
+            AccountScreen(
+                community = pendingCommunity!!,
+                onSignedIn = { signedIn = true; emailVerified = AuthRepository.isEmailVerified },
+                onBack = { pendingCommunity = null }
+            )
+        } else if (!signedIn || hasCommunity != true) {
+            LoginScreen(
+                onVerified = { pendingCommunity = it },
+                onNotFound = { showNotFound = true }
+            )
+        } else Crossfade(targetState = lifecycleState, label = "AppTransition") { state ->
             when (state) {
                 AppLifecycle.INITIALIZING -> LoadingScreen()
                 AppLifecycle.ERROR -> RetryScreen { loadVersion += 1 }
@@ -246,7 +299,8 @@ fun RippleEffectApp() {
                     onLanguageChange = { language = it },
                     entries = accountingEntries, reports = savedReports,
                     submittedEntries = submittedEntries,
-                    entryStore = entryStore
+                    entryStore = entryStore,
+                    onSignOut = { AuthRepository.signOut(); signedIn = false; hasCommunity = null; pendingCommunity = null; emailVerified = false }
                 )
             }
         }
@@ -276,7 +330,8 @@ fun MainContent(
     entries: MutableList<AccountingEntry>,
     reports: MutableList<SavedReport>,
     submittedEntries: MutableList<SubmittedEntry>,
-    entryStore: LocalEntryStore
+    entryStore: LocalEntryStore,
+    onSignOut: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var reportToEmail by remember { mutableStateOf<SavedReport?>(null) }
@@ -381,7 +436,7 @@ fun MainContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
     Row(verticalAlignment = Alignment.CenterVertically) { 
         Image(
             painter = painterResource(id = R.drawable.ripple_logo), // Make sure this matches your file name
@@ -396,7 +451,8 @@ fun MainContent(
         ) 
     } 
 },
-                actions = { Box(Modifier.padding(end = 16.dp).size(32.dp).clip(CircleShape).background(AppColors.UserIconBg), contentAlignment = Alignment.Center) { Text("e", color = AppColors.UserIconText, fontWeight = FontWeight.Bold) } },
+                // tap the avatar to sign out (temporary until there's a profile screen)
+                actions = { Box(Modifier.padding(end = 16.dp).size(32.dp).clip(CircleShape).background(AppColors.UserIconBg).clickable { onSignOut() }, contentAlignment = Alignment.Center) { Text("e", color = AppColors.UserIconText, fontWeight = FontWeight.Bold) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.Surface)
             )
         },

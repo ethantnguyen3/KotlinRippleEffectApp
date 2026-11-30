@@ -124,4 +124,59 @@
         <item quantity="one">%d registro</item>
         <item quantity="other">%d registros</item>
     </plurals>
+
+    <!-- login -->
+    <string name="login_tagline">Empoderando comunidades a través del control financiero.</string>
+    <string name="login_accounting">CONTABILIDAD</string>
+    <string name="login_welcome">¡Bienvenido!</string>
+    <string name="login_subtitle">Inicie sesión en la cuenta de su comunidad para administrar su negocio de agua.</string>
+    <string name="login_company_code">Código de Empresa</string>
+    <string name="login_company_code_hint">Ingrese el código de su organización</string>
+    <string name="login_company_code_help">Proporcionado por su organización sin fines de lucro.</string>
+    <string name="login_community_name">Nombre de la Comunidad</string>
+    <string name="login_community_name_hint">Ingrese el nombre de su comunidad</string>
+    <string name="login_country">País</string>
+    <string name="login_country_hint">Seleccione su país</string>
+    <string name="login_continue">Continuar</string>
+    <string name="login_need_help">¿Necesita ayuda para acceder a su cuenta? Comuníquese con el administrador de su organización.</string>
+    <string name="login_footer">Ripple Effect Accounting • Gestión Financiera Comunitaria</string>
+    <string name="login_error_missing">Por favor complete todos los campos.</string>
+    <string name="country_kenya">Kenia</string>
+    <string name="country_tanzania">Tanzania</string>
+    <string name="country_guatemala">Guatemala</string>
+    <string name="country_honduras">Honduras</string>
+    <string name="country_ecuador">Ecuador</string>
+
+    <!-- login: account -->
+    <string name="login_email">Correo electrónico</string>
+    <string name="login_email_hint">tu@ejemplo.com</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_password_hint">Al menos 6 caracteres</string>
+    <string name="login_sign_in">Iniciar Sesión</string>
+    <string name="login_switch_to_sign_in">¿Ya tiene una cuenta? Inicie sesión</string>
+    <string name="login_switch_to_create">¿Comunidad nueva? Cree una cuenta</string>
+    <string name="login_error_email">Ingrese un correo electrónico válido.</string>
+    <string name="login_error_password_short">La contraseña debe tener al menos 6 caracteres.</string>
+    <string name="login_error_email_in_use">Ya existe una cuenta con este correo.</string>
+    <string name="login_error_wrong_credentials">Correo o contraseña incorrectos.</string>
+    <string name="login_error_network">Sin conexión a internet. Intente de nuevo.</string>
+    <string name="login_error_generic">Algo salió mal. Intente de nuevo.</string>
+
+    <!-- login: community check + create login -->
+    <string name="not_found_title">No pudimos verificar su comunidad</string>
+    <string name="not_found_body">El código de empresa, el nombre de la comunidad o el país no coinciden con una comunidad registrada en su organización. Comuníquese con el administrador de su organización.</string>
+    <string name="account_title_create">Cree su inicio de sesión</string>
+    <string name="account_title_sign_in">Iniciar sesión</string>
+    <string name="account_create_button">Crear Inicio de Sesión</string>
+
+    <!-- verify email -->
+    <string name="verify_title">Revise su correo</string>
+    <string name="verify_body">Enviamos un enlace a %1$s. Toque el enlace en ese correo y luego regrese y presione el botón de abajo.</string>
+    <string name="verify_spam_hint">¿No lo ve? Revise su carpeta de spam o correo no deseado.</string>
+    <string name="verify_done_button">Ya verifiqué mi correo</string>
+    <string name="verify_not_yet">Su correo aún no está verificado. Primero toque el enlace del correo.</string>
+    <string name="verify_resend">Reenviar correo</string>
+    <string name="verify_resend_wait">Reenviar correo (%1$d)</string>
+    <string name="verify_resent">Correo enviado de nuevo.</string>
+    <string name="verify_different_account">Usar otro correo</string>
 </resources>

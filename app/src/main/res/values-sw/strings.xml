@@ -122,4 +122,59 @@
         <item quantity="one">rekodi %d</item>
         <item quantity="other">rekodi %d</item>
     </plurals>
+
+    <!-- login -->
+    <string name="login_tagline">Kuziwezesha jamii kupitia ufuatiliaji wa fedha.</string>
+    <string name="login_accounting">UHASIBU</string>
+    <string name="login_welcome">Karibu!</string>
+    <string name="login_subtitle">Ingia kwenye akaunti ya jamii yako ili kusimamia biashara yako ya maji.</string>
+    <string name="login_company_code">Msimbo wa Kampuni</string>
+    <string name="login_company_code_hint">Weka msimbo wa shirika lako</string>
+    <string name="login_company_code_help">Hutolewa na shirika lako lisilo la kiserikali.</string>
+    <string name="login_community_name">Jina la Jamii</string>
+    <string name="login_community_name_hint">Weka jina la jamii yako</string>
+    <string name="login_country">Nchi</string>
+    <string name="login_country_hint">Chagua nchi yako</string>
+    <string name="login_continue">Endelea</string>
+    <string name="login_need_help">Unahitaji msaada kuingia kwenye akaunti yako? Wasiliana na msimamizi wa shirika lako.</string>
+    <string name="login_footer">Ripple Effect Accounting • Usimamizi wa Fedha za Jamii</string>
+    <string name="login_error_missing">Tafadhali jaza sehemu zote.</string>
+    <string name="country_kenya">Kenya</string>
+    <string name="country_tanzania">Tanzania</string>
+    <string name="country_guatemala">Guatemala</string>
+    <string name="country_honduras">Honduras</string>
+    <string name="country_ecuador">Ekwado</string>
+
+    <!-- login: account -->
+    <string name="login_email">Barua pepe</string>
+    <string name="login_email_hint">wewe@mfano.com</string>
+    <string name="login_password">Nenosiri</string>
+    <string name="login_password_hint">Angalau herufi 6</string>
+    <string name="login_sign_in">Ingia</string>
+    <string name="login_switch_to_sign_in">Una akaunti tayari? Ingia</string>
+    <string name="login_switch_to_create">Jamii mpya? Fungua akaunti</string>
+    <string name="login_error_email">Weka anwani sahihi ya barua pepe.</string>
+    <string name="login_error_password_short">Nenosiri lazima liwe na angalau herufi 6.</string>
+    <string name="login_error_email_in_use">Akaunti yenye barua pepe hii tayari ipo.</string>
+    <string name="login_error_wrong_credentials">Barua pepe au nenosiri si sahihi.</string>
+    <string name="login_error_network">Hakuna mtandao. Tafadhali jaribu tena.</string>
+    <string name="login_error_generic">Hitilafu imetokea. Tafadhali jaribu tena.</string>
+
+    <!-- login: community check + create login -->
+    <string name="not_found_title">Hatukuweza kuthibitisha jamii yako</string>
+    <string name="not_found_body">Msimbo wa kampuni, jina la jamii, au nchi haviendani na jamii iliyosajiliwa na shirika lako. Tafadhali wasiliana na msimamizi wa shirika lako.</string>
+    <string name="account_title_create">Fungua akaunti yako ya kuingia</string>
+    <string name="account_title_sign_in">Ingia</string>
+    <string name="account_create_button">Fungua Akaunti</string>
+
+    <!-- verify email -->
+    <string name="verify_title">Angalia barua pepe yako</string>
+    <string name="verify_body">Tumetuma kiungo kwa %1$s. Gusa kiungo katika barua pepe hiyo, kisha urudi na ubonyeze kitufe hapa chini.</string>
+    <string name="verify_spam_hint">Huioni? Angalia folda ya barua taka.</string>
+    <string name="verify_done_button">Nimethibitisha barua pepe yangu</string>
+    <string name="verify_not_yet">Barua pepe yako bado haijathibitishwa. Gusa kiungo kwenye barua pepe kwanza.</string>
+    <string name="verify_resend">Tuma barua pepe tena</string>
+    <string name="verify_resend_wait">Tuma barua pepe tena (%1$d)</string>
+    <string name="verify_resent">Barua pepe imetumwa tena.</string>
+    <string name="verify_different_account">Tumia barua pepe nyingine</string>
 </resources>
