@@ -11,7 +11,7 @@
     <string name="retry">Reintentar</string>
     <string name="greeting">Hola, ¿cómo estás?</string>
     <string name="tab_report">Informe</string>
-    <string name="tab_table">Tabla</string>
+    <string name="tab_table">Registros</string>
     <string name="send">Enviar</string>
     <string name="cancel">Cancelar</string>
     <string name="edit">Editar</string>

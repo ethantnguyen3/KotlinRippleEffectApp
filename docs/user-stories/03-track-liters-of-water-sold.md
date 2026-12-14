@@ -12,7 +12,7 @@
 Community members can easily document the amount of purified water they
 donate, monitor their community's total contributions, and provide
 organizations like Agua Viva International with measurable data on their
-community impact. Make sure this new entry shows up on the Categories tab
+community impact. Make sure this new entry shows up on the Records tab
 (will be changing to "Records" tab)!
 
 ## Documentation
@@ -24,8 +24,8 @@ community impact. Make sure this new entry shows up on the Categories tab
 | Liters | Liters of purified water handed over in one sale. A number of 0 or more, with up to two decimals shown. |
 | Sale form | The **Data Entry** card on the **Report** tab: Description, Amount, and now **Liters of water sold**, then **+ Sale** / **+ Expense**. |
 | Sale | An entry added with **+ Sale** (`TYPE_SALE`). Only sales carry liters. |
-| Categories tab | The second tab (**Categories** / **Tabla** / **Makundi** / **Categorias**, `DataTableScreen`), the report list from story 01. The planned rename to **Records** is not part of this story. |
-| Total water sold | The sum of liters over the sales currently listed on the Categories tab (after any filters). |
+| Records tab | The second tab, the report list from story 01 (`DataTableScreen`). It was called **Categories** (Tabla / Makundi / Categorias) and is renamed **Records** (Registros / Rekodi / Registros) in this story, as the definition of done asks. |
+| Total water sold | The sum of liters over the sales currently listed on the Records tab (after any filters). |
 | Measurable data | Numbers someone outside the community can check: liters per sale and the total, in the app, in the emailed report and in its CSV attachment. |
 
 ### "Selling" and "donate"
@@ -63,7 +63,8 @@ The date is not typed by the user: it is set when the report is submitted
    liters.
 4. **Saving.** Liters are stored with the rest of the entry in the
    on-device database from story 01, so they survive closing the app.
-5. **Categories tab.**
+5. **Records tab** (renamed from Categories).
+   - The tab label reads **Records** / **Registros** / **Rekodi** / **Registros**.
    - A **Total water sold** banner above the table shows the total liters of
      the sales listed. It follows the filters, so a date filter (for
      example *Date after 01/01/2027*) gives the liters for that period.
@@ -103,8 +104,8 @@ the column directly.
   does not have would make every remote save fail. Liters are kept on the
   phone and in the emailed report. Adding `liters` to the Data Connect
   schema is a separate change.
-- Renaming the **Categories** tab to **Records** is planned separately and
-  not done here.
+- The rename changes only the tab label. Code names (`DataTableScreen`,
+  `tab_table`) stay as they are.
 - The Spanish, Portuguese and Swahili text is machine translated and needs
   native-speaker review, like story 02.
 
@@ -124,10 +125,12 @@ the column directly.
 - [x] T5. Report card and submitted report text: add **Total water sold**
       and each sale's liters. On submit, copy liters into each
       `SubmittedEntry` (never for expenses).
-- [x] T6. Categories tab: **Total water sold** banner over the filtered
+- [x] T6. Records tab: **Total water sold** banner over the filtered
       list; **Liters** column; sort and filter by liters.
 - [x] T7. Email: total and liters in the report text; **Liters** column in
       the CSV.
+- [x] T11. Rename the second tab from **Categories** to **Records** in all
+      four languages (`tab_table`).
 - [x] T8. Add the six new strings to English, Spanish, Portuguese and
       Swahili.
 - [x] T9. Unit tests (`LitersTest`): parsing, formatting, total (sales
@@ -138,7 +141,8 @@ the column directly.
       `20` L and one with `1,5` L and an expense, submit, see 21.5 L
       total and the Liters column; (c) `-5` shows the error; (d) force-stop
       and reopen, liters still shown; (e) filter Liters > 10 and see the
-      total change to 20 L; (f) switch to Spanish and see the new labels.
+      total change to 20 L; (f) switch to Spanish and see the new labels; (g) the
+      second tab reads Records (Registros in Spanish).
 
 ## Logical review
 
@@ -152,7 +156,7 @@ next pass.
 |---|---|---|
 | 1 | The story says *selling* and the definition of done says *donate*. Two separate fields would split one community's impact into two numbers. | Defined both as the same recorded action: liters go on sales, and water given away is a sale with amount 0 ("Selling" and "donate"). |
 | 2 | The story lists *date* as something the user enters with the sale, but the app sets the date on submit and has no date field. | Kept the automatic date (Problem today); the story's "date, etc." is read as the other sale details, not a request for a new date field. |
-| 3 | "Shows up on the Categories tab" only said where, not how. A per-entry column alone would not let a community "monitor total contributions". | T6 adds both the column and a total banner. |
+| 3 | "Shows up on the Records tab" only said where, not how. A per-entry column alone would not let a community "monitor total contributions". | T6 adds both the column and a total banner. |
 | 4 | "Measurable data" for an outside organization was not met by figures that live only on the phone. | T5 and T7 put liters and the total into the emailed report and CSV. |
 | 5 | Adding a column to the story 01 database would wipe or crash existing installs if the version bump had no migration. | T2 migrates version 1 in place; entries already saved keep NULL liters. |
 
@@ -163,7 +167,7 @@ next pass.
 | 6 | "Easily document" fails if `1,5` (common in Spanish and Portuguese) is silently read as nothing, as Amount does today. | T3 accepts a comma; T4 shows an error instead of dropping bad input. |
 | 7 | A total over every entry ever submitted cannot answer "how much this month?", which is what reports to an organization usually need. | The total follows the filters (How it works 5), checked in T9 and T10(e). |
 | 8 | Liters typed and then **+ Expense** pressed would be saved on an expense and counted. | Expenses ignore the field (How it works 2, T4); `totalLitersSold` counts sales only (T3). |
-| 9 | The definition of done names the tab "Categories (will be changing to Records)". Renaming now is outside the story's user need and would change text in four languages. | Rename listed as out of scope in Limits. |
+| 9 | The definition of done names the tab "Categories (will be changing to Records)". It was unclear whether the rename belonged to this story. | Asked the product owner, who chose to rename now: T11 renames the tab in all four languages. |
 | 10 | New labels in English only would break story 02's definition of done. | T8 adds all languages; `StringResourcesTest` fails if one is missing. |
 
 ### Pass 3
@@ -180,7 +184,7 @@ task: track how many liters (T1–T3), enter with the other sale information
 (T4), saved like the rest (T2). The definition of done maps as follows:
 easily document (T4, How it works 1–2), monitor total contributions (T6
 banner, filters), measurable data for organizations (T5, T7), shows on the
-Categories tab (T6). T10 checks them on the emulator.
+Categories / Records tab (T6, T11). T10 checks them on the emulator.
 
 ## Verification (T10)
 

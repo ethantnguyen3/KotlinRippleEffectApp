@@ -9,7 +9,7 @@
     <string name="retry">Retry</string>
     <string name="greeting">Hello, how are you?</string>
     <string name="tab_report">Report</string>
-    <string name="tab_table">Categories</string>
+    <string name="tab_table">Records</string>
     <string name="send">Send</string>
     <string name="cancel">Cancel</string>
     <string name="edit">Edit</string>
