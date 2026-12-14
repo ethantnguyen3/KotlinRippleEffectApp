@@ -60,6 +60,14 @@
     <string name="submit_report">Enviar relatório</string>
     <string name="save_failed">Não foi possível salvar os registros neste dispositivo</string>
 
+    <!-- Litros de água (história 03) -->
+    <string name="liters">Litros</string>
+    <string name="liters_sold_label">Litros de água vendidos</string>
+    <string name="liters_hint">Opcional. Salvo apenas em vendas.</string>
+    <string name="liters_invalid">Digite um número de litros (0 ou mais)</string>
+    <string name="liters_value">%1$s L</string>
+    <string name="total_liters_sold">Total de água vendida:</string>
+
     <!-- Report text attached to the email -->
     <string name="report_date_pattern">dd-MM-yy</string>
     <string name="report_name">Relatório %1$s</string>

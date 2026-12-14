@@ -60,6 +60,14 @@
     <string name="submit_report">Wasilisha Ripoti</string>
     <string name="save_failed">Imeshindwa kuhifadhi rekodi kwenye kifaa hiki</string>
 
+    <!-- Lita za maji (hadithi 03) -->
+    <string name="liters">Lita</string>
+    <string name="liters_sold_label">Lita za maji zilizouzwa</string>
+    <string name="liters_hint">Si lazima. Huhifadhiwa kwa mauzo tu.</string>
+    <string name="liters_invalid">Weka idadi ya lita (0 au zaidi)</string>
+    <string name="liters_value">%1$s L</string>
+    <string name="total_liters_sold">Jumla ya maji yaliyouzwa:</string>
+
     <!-- Report text attached to the email -->
     <string name="report_date_pattern">dd-MM-yy</string>
     <string name="report_name">Ripoti %1$s</string>

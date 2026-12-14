@@ -60,6 +60,14 @@
     <string name="submit_report">Submit Report</string>
     <string name="save_failed">Could not save entries on this device</string>
 
+    <!-- Liters of water (story 03) -->
+    <string name="liters">Liters</string>
+    <string name="liters_sold_label">Liters of water sold</string>
+    <string name="liters_hint">Optional. Saved with sales only.</string>
+    <string name="liters_invalid">Enter a number of liters (0 or more)</string>
+    <string name="liters_value">%1$s L</string>
+    <string name="total_liters_sold">Total water sold:</string>
+
     <!-- Report text attached to the email -->
     <string name="report_date_pattern">MM-dd-yy</string>
     <string name="report_name">Report %1$s</string>

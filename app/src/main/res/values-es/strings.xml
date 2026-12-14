@@ -62,6 +62,14 @@
     <string name="submit_report">Enviar Informe</string>
     <string name="save_failed">No se pudieron guardar las entradas en el dispositivo</string>
 
+    <!-- Litros de agua (historia 03). NEEDS REVIEW: traducido por Claude. -->
+    <string name="liters">Litros</string>
+    <string name="liters_sold_label">Litros de agua vendidos</string>
+    <string name="liters_hint">Opcional. Solo se guarda en ventas.</string>
+    <string name="liters_invalid">Ingrese un número de litros (0 o más)</string>
+    <string name="liters_value">%1$s L</string>
+    <string name="total_liters_sold">Total de agua vendida:</string>
+
     <!-- Report text attached to the email -->
     <string name="report_date_pattern">dd-MM-yy</string>
     <string name="report_name">Informe %1$s</string>
