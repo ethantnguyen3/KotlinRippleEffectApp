@@ -136,7 +136,7 @@ the column directly.
 - [x] T9. Unit tests (`LitersTest`): parsing, formatting, total (sales
       only, follows filters), liters filter and sort. `StringResourcesTest`
       checks the new strings exist in every language.
-- [ ] T10. Verify on the emulator: (a) upgrade over a build with story 01
+- [x] T10. Verify on the emulator: (a) upgrade over a build with story 01
       entries, old entries still listed with `—`; (b) add a sale with
       `20` L and one with `1,5` L and an expense, submit, see 21.5 L
       total and the Liters column; (c) `-5` shows the error; (d) force-stop
@@ -188,4 +188,26 @@ Categories / Records tab (T6, T11). T10 checks them on the emulator.
 
 ## Verification (T10)
 
-Pending: to be run on the Android emulator on the test PC.
+Run on the Android emulator (Medium Phone) on commit 7147854. To test the
+database upgrade, `main` (4a4e45a) was installed first and an "Old sale" of 3
+was submitted. The PR build was then installed over it with `adb install -r`.
+
+Unit tests: `LitersTest` 8 of 8 and `StringResourcesTest` 6 of 6 passed.
+`assembleDebug` passed.
+
+| Check | Result |
+|---|---|
+| a) Entries saved before the upgrade are still listed, with `—` under Liters | Pass |
+| b) Sales with 20 and `1,5` liters show 20 L and 1.5 L; the expense ignores the 50 typed; the Report card shows 21.5 L | Pass |
+| c) `-5` shows the red error and adds no sale | Pass |
+| d) Records tab shows the "Total water sold: 21.5 L" banner and the Liters column | Pass |
+| e) After force-stop and reopening, the liters and the total are still shown | Pass |
+| f) Filter Liters > 10 changes the banner to 20 L | Pass |
+| g) Spanish labels: Litros, Total de agua vendida, Litros de agua vendidos | Pass |
+| Tab reads Records (English) and Registros (Spanish) | Pass |
+
+Definition of done: met. No text was cut off and no fields overlapped. On a
+phone, the Liters column starts off-screen, so you swipe the table to see
+it. The banner is always visible. Screenshots are on the test PC in
+`Pictures\story03-screens\`. The translations still need a native
+speaker's review.
