@@ -72,7 +72,8 @@ object AppColors {
     val CardBackground = Color(0xFFF5F5F5)
 }
 
-data class AccountingEntry(val id: String = UUID.randomUUID().toString(), var type: String, var amount: Double, val isExpense: Boolean)
+// liters: liters of water sold (sales only, story 03). null when not entered and for expenses.
+data class AccountingEntry(val id: String = UUID.randomUUID().toString(), var type: String, var amount: Double, val isExpense: Boolean, val liters: Double? = null)
 data class SavedReport(val id: String = UUID.randomUUID().toString(), var name: String, val dateCreated: Date, var status: ReportStatus, val owner: String, var content: String = "")
 enum class ReportStatus { COMPLETED, IN_PROGRESS, DRAFT }
 enum class Currency(val code: String, val symbol: String, @StringRes val nameRes: Int) {
@@ -110,7 +111,9 @@ data class SubmittedEntry(
     val amount: Double,
     val currency: Currency,
     val type: String,
-    val dateCreated: Date = Date()
+    val dateCreated: Date = Date(),
+    /** Liters of water sold. null for expenses and for sales saved before story 03. */
+    val liters: Double? = null
 )
 
 enum class FilterField(@StringRes val labelRes: Int) {
@@ -118,6 +121,7 @@ enum class FilterField(@StringRes val labelRes: Int) {
     AMOUNT(R.string.amount),
     CURRENCY(R.string.currency),
     TYPE(R.string.type),
+    LITERS(R.string.liters),
     DATE(R.string.date)
 }
 
@@ -154,6 +158,29 @@ const val TYPE_EXPENSE = "Expense"
 
 @StringRes
 fun entryTypeLabelRes(type: String): Int = if (type == TYPE_EXPENSE) R.string.type_expense else R.string.type_sale
+
+// ==================== LITERS OF WATER (story 03) ====================
+
+/**
+ * Reads the liters a user typed. Blank means "not entered" (null). Accepts a
+ * comma or a dot as the decimal mark, since both are common in the app's
+ * languages. Returns [Result.failure] for text that is not a number >= 0.
+ */
+fun parseLitersInput(text: String): Result<Double?> {
+    val trimmed = text.trim()
+    if (trimmed.isEmpty()) return Result.success(null)
+    val value = trimmed.replace(',', '.').toDoubleOrNull()
+    return if (value != null && value.isFinite() && value >= 0) Result.success(value)
+    else Result.failure(IllegalArgumentException("Not a valid number of liters: $text"))
+}
+
+/** Liters with up to two decimals and no trailing zeros, e.g. 20, 1,250.5. */
+fun formatLiters(liters: Double): String =
+    java.text.DecimalFormat("#,##0.##", java.text.DecimalFormatSymbols(Locale.US)).format(liters)
+
+/** Total liters sold across [entries]. Expenses and sales with no liters count as 0. */
+fun totalLitersSold(entries: List<SubmittedEntry>): Double =
+    entries.filter { it.type == TYPE_SALE }.sumOf { it.liters ?: 0.0 }
 
 // Result sealed class for email sending feedback
 sealed class EmailResult {
@@ -426,7 +453,8 @@ fun MainContent(
                                 amount = entry.amount,
                                 currency = currency,
                                 type = if (entry.isExpense) TYPE_EXPENSE else TYPE_SALE,
-                                dateCreated = Date(now + index)
+                                dateCreated = Date(now + index),
+                                liters = if (entry.isExpense) null else entry.liters
                             )
                         }
                         scope.launch {
@@ -478,6 +506,9 @@ fun WaterSalesAccountingScreen(
     var summaryReport by remember { mutableStateOf("") }
     var entryType by remember { mutableStateOf("") }
     var entryAmount by remember { mutableStateOf("") }
+    var entryLiters by remember { mutableStateOf("") }
+    var litersError by remember { mutableStateOf(false) }
+    val litersSold = entries.filter { !it.isExpense }.sumOf { it.liters ?: 0.0 }
     val context = LocalContext.current
 
     LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -537,9 +568,29 @@ fun WaterSalesAccountingScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(value = entryType, onValueChange = { entryType = it }, label = { Text(stringResource(R.string.description)) }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = entryAmount, onValueChange = { entryAmount = it }, label = { Text(stringResource(R.string.amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { if (entryType.isNotBlank()) { entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = true)); entryType = ""; entryAmount = "" } }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.ErrorRed), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_expense)) }
-                        Button(onClick = { if (entryType.isNotBlank()) { entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = false)); entryType = ""; entryAmount = "" } }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.SuccessGreen), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_sale)) }
+                    // Liters of water sold (story 03). Optional; only kept for sales.
+                    OutlinedTextField(
+                        value = entryLiters,
+                        onValueChange = { entryLiters = it; litersError = false },
+                        label = { Text(stringResource(R.string.liters_sold_label)) },
+                        supportingText = { Text(stringResource(if (litersError) R.string.liters_invalid else R.string.liters_hint)) },
+                        isError = litersError,
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    )
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { if (entryType.isNotBlank()) { entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = true)); entryType = ""; entryAmount = ""; entryLiters = ""; litersError = false } }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.ErrorRed), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_expense)) }
+                        Button(onClick = {
+                            if (entryType.isNotBlank()) {
+                                parseLitersInput(entryLiters)
+                                    .onSuccess { liters ->
+                                        entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = false, liters = liters))
+                                        entryType = ""; entryAmount = ""; entryLiters = ""; litersError = false
+                                    }
+                                    .onFailure { litersError = true }
+                            }
+                        }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.SuccessGreen), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_sale)) }
                     }
                     if (entries.isNotEmpty()) {
                         Spacer(Modifier.height(24.dp))
@@ -547,8 +598,9 @@ fun WaterSalesAccountingScreen(
                         entries.forEach { entry ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(entry.type, Modifier.weight(1f), fontSize = 14.sp)
+                                entry.liters?.let { Text(stringResource(R.string.liters_value, formatLiters(it)), fontSize = 13.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(end = 8.dp)) }
                                 Text("${selectedCurrency.symbol}${entry.amount}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                IconButton(onClick = { entryType = entry.type; entryAmount = entry.amount.toString(); entries.remove(entry) }) { Icon(Icons.Default.Edit, stringResource(R.string.edit), Modifier.size(18.dp)) }
+                                IconButton(onClick = { entryType = entry.type; entryAmount = entry.amount.toString(); entryLiters = entry.liters?.let { formatLiters(it).replace(",", "") } ?: ""; litersError = false; entries.remove(entry) }) { Icon(Icons.Default.Edit, stringResource(R.string.edit), Modifier.size(18.dp)) }
                                 IconButton(onClick = { entries.remove(entry) }) { Icon(Icons.Default.Delete, stringResource(R.string.delete), Modifier.size(18.dp), tint = AppColors.ErrorRed) }
                             }
                         }
@@ -568,9 +620,10 @@ fun WaterSalesAccountingScreen(
                         ReportRow(stringResource(R.string.total_costs), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", cost)}")
                         ReportRow(stringResource(R.string.total_profit), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", income)}")
                         ReportRow(stringResource(R.string.net_benefit), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", income - cost)}")
+                        ReportRow(stringResource(R.string.total_liters_sold), stringResource(R.string.liters_value, formatLiters(litersSold)))
                         if (entries.isNotEmpty()) {
                             Spacer(Modifier.height(16.dp)); Text(stringResource(R.string.breakdown), fontWeight = FontWeight.Bold)
-                            entries.forEach { entry -> Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) { Text(entry.type, fontSize = 12.sp, color = AppColors.TextSecondary); Text("${if (entry.isExpense) "-" else "+"}${selectedCurrency.symbol}${entry.amount}", fontSize = 12.sp, color = if (entry.isExpense) AppColors.ErrorRed else AppColors.SuccessGreen) } }
+                            entries.forEach { entry -> Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) { Text(entry.type + (entry.liters?.let { " (${context.getString(R.string.liters_value, formatLiters(it))})" } ?: ""), fontSize = 12.sp, color = AppColors.TextSecondary); Text("${if (entry.isExpense) "-" else "+"}${selectedCurrency.symbol}${entry.amount}", fontSize = 12.sp, color = if (entry.isExpense) AppColors.ErrorRed else AppColors.SuccessGreen) } }
                         }
                     }
                 }
@@ -592,9 +645,13 @@ fun WaterSalesAccountingScreen(
                         append(context.getString(R.string.report_accounting_summary)).append("\n")
                         append("${context.getString(R.string.total_costs)} ${money(cost)}\n")
                         append("${context.getString(R.string.total_profit)} ${money(income)}\n")
-                        append("${context.getString(R.string.report_net)} ${money(income - cost)}\n\n")
+                        append("${context.getString(R.string.report_net)} ${money(income - cost)}\n")
+                        append("${context.getString(R.string.total_liters_sold)} ${context.getString(R.string.liters_value, formatLiters(litersSold))}\n\n")
                         append(context.getString(R.string.report_breakdown)).append("\n")
-                        entries.forEach { append("- ${it.type}: ${if (it.isExpense) "-" else "+"}${selectedCurrency.symbol}${it.amount}\n") }
+                        entries.forEach { e ->
+                            val liters = e.liters?.let { " (${context.getString(R.string.liters_value, formatLiters(it))})" } ?: ""
+                            append("- ${e.type}: ${if (e.isExpense) "-" else "+"}${selectedCurrency.symbol}${e.amount}$liters\n")
+                        }
                         append("\n").append(context.getString(R.string.report_user_summary)).append("\n$summaryReport")
                     }
                     val newReport = SavedReport(
@@ -645,9 +702,10 @@ fun sendEmailWithReport(
 
         if (entries.isNotEmpty()) {
             val csvContent = buildString {
-                append("Description,Amount,Currency,Type\n")
+                append("Description,Amount,Currency,Type,Liters\n")
                 entries.forEach {
-                    append("${it.type},${it.amount},${currency.code},${if (it.isExpense) TYPE_EXPENSE else TYPE_SALE}\n")
+                    // Liters stay a plain number (no thousands separator) so spreadsheets can add them up.
+                    append("${it.type},${it.amount},${currency.code},${if (it.isExpense) TYPE_EXPENSE else TYPE_SALE},${it.liters ?: ""}\n")
                 }
             }
             val csvFile = File(cachePath, "$sanitizedFileName.csv")
@@ -831,6 +889,7 @@ fun getOperatorsForField(field: FilterField): List<FilterOperator> = when (field
     FilterField.AMOUNT -> listOf(FilterOperator.EQUALS, FilterOperator.GREATER_THAN, FilterOperator.LESS_THAN)
     FilterField.CURRENCY -> listOf(FilterOperator.EQUALS)
     FilterField.TYPE -> listOf(FilterOperator.EQUALS)
+    FilterField.LITERS -> listOf(FilterOperator.EQUALS, FilterOperator.GREATER_THAN, FilterOperator.LESS_THAN)
     FilterField.DATE -> listOf(FilterOperator.EQUALS, FilterOperator.BEFORE, FilterOperator.AFTER)
 }
 
@@ -854,6 +913,17 @@ fun evaluateCondition(entry: SubmittedEntry, condition: FilterCondition): Boolea
         }
         FilterField.CURRENCY -> entry.currency.code.lowercase() == fv
         FilterField.TYPE -> entry.type.lowercase() == fv
+        FilterField.LITERS -> {
+            val nv = fv.replace(',', '.').toDoubleOrNull() ?: return true
+            // An entry with no liters recorded matches no number.
+            val liters = entry.liters ?: return false
+            when (condition.operator) {
+                FilterOperator.EQUALS -> liters == nv
+                FilterOperator.GREATER_THAN -> liters > nv
+                FilterOperator.LESS_THAN -> liters < nv
+                else -> true
+            }
+        }
         FilterField.DATE -> {
             val fmt = SimpleDateFormat("MM/dd/yyyy", Locale.US)
             val filterDate = try { fmt.parse(condition.value.trim()) } catch (_: Exception) { null } ?: return true
@@ -891,6 +961,7 @@ fun applySorting(entries: List<SubmittedEntry>, cfg: SortConfig): List<Submitted
         FilterField.AMOUNT -> compareBy { it.amount }
         FilterField.CURRENCY -> compareBy { it.currency.code }
         FilterField.TYPE -> compareBy { it.type }
+        FilterField.LITERS -> compareBy(nullsFirst()) { it.liters }
         FilterField.DATE -> compareBy { it.dateCreated }
     }
     return if (cfg.direction == SortDirection.ASCENDING) entries.sortedWith(cmp) else entries.sortedWith(cmp.reversed())
@@ -910,6 +981,8 @@ fun DataTableScreen(
     val dateFormat = remember { SimpleDateFormat("MM/dd/yyyy HH:mm", Locale.US) }
     val filteredEntries = applyFilters(submittedEntries, filters)
     val sortedEntries = applySorting(filteredEntries, sortConfig)
+    // Follows the filters, so a date filter gives the liters sold in that period.
+    val litersSold = totalLitersSold(sortedEntries)
     val horizontalScrollState = rememberScrollState()
     val context = LocalContext.current
 
@@ -935,16 +1008,18 @@ fun DataTableScreen(
                             val reportContent = buildString {
                                 append(context.getString(R.string.export_title)).append("\n")
                                 append(context.getString(R.string.export_generated, dateFormat.format(Date()))).append("\n")
-                                append(context.getString(R.string.export_records, sortedEntries.size)).append("\n\n")
+                                append(context.getString(R.string.export_records, sortedEntries.size)).append("\n")
+                                append("${context.getString(R.string.total_liters_sold)} ${context.getString(R.string.liters_value, formatLiters(litersSold))}\n\n")
                                 sortedEntries.forEach { e ->
-                                    append("${e.description} | ${e.currency.symbol}${String.format(Locale.US, "%.2f", e.amount)} | ${e.currency.code} | ${context.getString(entryTypeLabelRes(e.type))} | ${dateFormat.format(e.dateCreated)}\n")
+                                    val liters = e.liters?.let { context.getString(R.string.liters_value, formatLiters(it)) } ?: "-"
+                                    append("${e.description} | ${e.currency.symbol}${String.format(Locale.US, "%.2f", e.amount)} | ${e.currency.code} | ${context.getString(entryTypeLabelRes(e.type))} | $liters | ${dateFormat.format(e.dateCreated)}\n")
                                 }
                             }
                             val report = SavedReport(
                                 name = context.getString(R.string.export_name, SimpleDateFormat(context.getString(R.string.report_date_pattern), Locale.US).format(Date())),
                                 dateCreated = Date(), status = ReportStatus.COMPLETED, owner = "Current User", content = reportContent
                             )
-                            val acctEntries = sortedEntries.map { AccountingEntry(type = it.description, amount = it.amount, isExpense = it.type == TYPE_EXPENSE) }
+                            val acctEntries = sortedEntries.map { AccountingEntry(type = it.description, amount = it.amount, isExpense = it.type == TYPE_EXPENSE, liters = it.liters) }
                             val currency = sortedEntries.firstOrNull()?.currency ?: Currency.USD
                             onEmailRequest(report, acctEntries, currency)
                         }
@@ -973,6 +1048,21 @@ fun DataTableScreen(
             fontSize = 12.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(vertical = 8.dp)
         )
 
+        // Total water sold (story 03): the community's measurable impact.
+        if (submittedEntries.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    .background(AppColors.Primary.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.WaterDrop, null, Modifier.size(20.dp), tint = AppColors.Primary)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.total_liters_sold), fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.liters_value, formatLiters(litersSold)), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AppColors.Primary)
+            }
+        }
+
         if (submittedEntries.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -998,6 +1088,7 @@ fun DataTableScreen(
                         SortableColumnHeader(stringResource(R.string.amount), FilterField.AMOUNT, sortConfig, onSortConfigChanged, 100.dp)
                         SortableColumnHeader(stringResource(R.string.currency), FilterField.CURRENCY, sortConfig, onSortConfigChanged, 85.dp)
                         SortableColumnHeader(stringResource(R.string.type), FilterField.TYPE, sortConfig, onSortConfigChanged, 85.dp)
+                        SortableColumnHeader(stringResource(R.string.liters), FilterField.LITERS, sortConfig, onSortConfigChanged, 95.dp)
                         SortableColumnHeader(stringResource(R.string.date), FilterField.DATE, sortConfig, onSortConfigChanged, 130.dp)
                     }
                     HorizontalDivider(color = AppColors.Border, thickness = 1.dp)
@@ -1031,6 +1122,10 @@ fun DataTableScreen(
                                             Text(stringResource(entryTypeLabelRes(entry.type)), fontSize = 11.sp, color = tc, fontWeight = FontWeight.Medium)
                                         }
                                     }
+                                    Text(
+                                        entry.liters?.let { stringResource(R.string.liters_value, formatLiters(it)) } ?: "—",
+                                        Modifier.width(95.dp).padding(horizontal = 12.dp), fontSize = 13.sp
+                                    )
                                     Text(
                                         dateFormat.format(entry.dateCreated),
                                         Modifier.width(130.dp).padding(horizontal = 12.dp), fontSize = 13.sp,
@@ -1257,13 +1352,13 @@ fun FilterConditionRow(
                             Text(
                                 when (condition.field) {
                                     FilterField.DATE -> "MM/dd/yyyy"
-                                    FilterField.AMOUNT -> "0.00"
+                                    FilterField.AMOUNT, FilterField.LITERS -> "0.00"
                                     else -> stringResource(R.string.search)
                                 },
                                 fontSize = 11.sp
                             )
                         },
-                        keyboardOptions = if (condition.field == FilterField.AMOUNT) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default
+                        keyboardOptions = if (condition.field == FilterField.AMOUNT || condition.field == FilterField.LITERS) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default
                     )
                 }
             }
