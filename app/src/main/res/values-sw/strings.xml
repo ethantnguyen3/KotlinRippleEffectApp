@@ -12,6 +12,7 @@
     <string name="tab_table">Rekodi</string>
     <string name="send">Tuma</string>
     <string name="cancel">Ghairi</string>
+    <string name="ok">Sawa</string>
     <string name="edit">Hariri</string>
     <string name="delete">Futa</string>
     <string name="unknown_error">Hitilafu isiyojulikana</string>
@@ -41,12 +42,18 @@
     <string name="currency_gtq">Quetzal</string>
     <string name="currency_hnl">Lempira</string>
     <string name="data_entry">Kuingiza Data</string>
+    <string name="transaction_type_question">Unarekodi aina gani ya muamala?</string>
+    <string name="customer_name">Jina la Mteja</string>
+    <string name="sale_amount">Kiasi cha Mauzo</string>
+    <string name="expense_type">Aina ya Matumizi</string>
+    <string name="expense_amount">Kiasi cha Matumizi</string>
+    <string name="save">Hifadhi</string>
     <string name="description">Maelezo</string>
     <string name="amount">Kiasi</string>
     <string name="currency">Sarafu</string>
     <string name="type">Aina</string>
     <string name="date">Tarehe</string>
-    <string name="add_expense">+ Matumizi</string>
+    <string name="add_expense">- Matumizi</string>
     <string name="add_sale">+ Mauzo</string>
     <string name="recent_records">Rekodi za Hivi Karibuni</string>
     <string name="report">Ripoti</string>
