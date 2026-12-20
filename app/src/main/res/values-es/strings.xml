@@ -14,6 +14,7 @@
     <string name="tab_table">Registros</string>
     <string name="send">Enviar</string>
     <string name="cancel">Cancelar</string>
+    <string name="ok">Aceptar</string>
     <string name="edit">Editar</string>
     <string name="delete">Eliminar</string>
     <string name="unknown_error">Error desconocido</string>
@@ -43,12 +44,18 @@
     <string name="currency_gtq">Quetzal</string>
     <string name="currency_hnl">Lempira</string>
     <string name="data_entry">Registro de Datos</string>
+    <string name="transaction_type_question">¿Qué tipo de transacción está registrando?</string>
+    <string name="customer_name">Nombre del cliente</string>
+    <string name="sale_amount">Monto de la venta</string>
+    <string name="expense_type">Tipo de gasto</string>
+    <string name="expense_amount">Monto del gasto</string>
+    <string name="save">Guardar</string>
     <string name="description">Descripción</string>
     <string name="amount">Cantidad</string>
     <string name="currency">Moneda</string>
     <string name="type">Tipo</string>
     <string name="date">Fecha</string>
-    <string name="add_expense">+ Gasto</string>
+    <string name="add_expense">- Gasto</string>
     <string name="add_sale">+ Venta</string>
     <string name="recent_records">Registros Recientes</string>
     <string name="report">Informe</string>

@@ -12,6 +12,7 @@
     <string name="tab_table">Records</string>
     <string name="send">Send</string>
     <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
     <string name="unknown_error">Unknown error</string>
@@ -41,12 +42,18 @@
     <string name="currency_gtq">Quetzal</string>
     <string name="currency_hnl">Lempira</string>
     <string name="data_entry">Data Entry</string>
+    <string name="transaction_type_question">What type of transaction are you recording?</string>
+    <string name="customer_name">Customer Name</string>
+    <string name="sale_amount">Sale Amount</string>
+    <string name="expense_type">Type of Expense</string>
+    <string name="expense_amount">Expense Amount</string>
+    <string name="save">Save</string>
     <string name="description">Description</string>
     <string name="amount">Amount</string>
     <string name="currency">Currency</string>
     <string name="type">Type</string>
     <string name="date">Date</string>
-    <string name="add_expense">+ Expense</string>
+    <string name="add_expense">- Expense</string>
     <string name="add_sale">+ Sale</string>
     <string name="recent_records">Recent Records</string>
     <string name="report">Report</string>
