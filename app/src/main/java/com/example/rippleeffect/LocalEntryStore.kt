@@ -14,7 +14,8 @@ import java.util.Date
  * The report list is built from this store, so entries survive the app being
  * closed, killed or the phone restarting. The database file lives in the
  * app's private internal storage, and every query is parameterised.
- * See docs/user-stories/01-keep-entries-after-restart.md.
+ * See docs/user-stories/01-keep-entries-after-restart.md and
+ * docs/user-stories/03-track-liters-of-water-sold.md (liters column).
  */
 class LocalEntryStore(context: Context) :
     SQLiteOpenHelper(context.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -28,22 +29,28 @@ class LocalEntryStore(context: Context) :
                 $COL_AMOUNT REAL NOT NULL,
                 $COL_CURRENCY TEXT NOT NULL,
                 $COL_TYPE TEXT NOT NULL,
-                $COL_DATE_CREATED INTEGER NOT NULL
+                $COL_DATE_CREATED INTEGER NOT NULL,
+                $COL_LITERS REAL
             )
             """.trimIndent()
         )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Only version 1 exists. Future schema changes must migrate here
-        // instead of dropping the table, so users never lose entries.
+        // Schema changes migrate here instead of dropping the table, so users
+        // never lose entries.
+        if (oldVersion < 2) {
+            // Version 2 adds liters of water per sale (story 03). Entries saved
+            // before then keep NULL: the number of liters was never recorded.
+            db.execSQL("ALTER TABLE $TABLE ADD COLUMN $COL_LITERS REAL")
+        }
     }
 
     /** Every submitted entry, newest first. */
     suspend fun loadAll(): List<SubmittedEntry> = withContext(Dispatchers.IO) {
         readableDatabase.query(
             TABLE,
-            arrayOf(COL_ID, COL_DESCRIPTION, COL_AMOUNT, COL_CURRENCY, COL_TYPE, COL_DATE_CREATED),
+            arrayOf(COL_ID, COL_DESCRIPTION, COL_AMOUNT, COL_CURRENCY, COL_TYPE, COL_DATE_CREATED, COL_LITERS),
             null, null, null, null,
             "$COL_DATE_CREATED DESC, rowid DESC"
         ).use { cursor ->
@@ -57,7 +64,8 @@ class LocalEntryStore(context: Context) :
                             amount = cursor.getDouble(2),
                             currency = Currency.entries.firstOrNull { it.code == currencyCode } ?: Currency.USD,
                             type = cursor.getString(4),
-                            dateCreated = Date(cursor.getLong(5))
+                            dateCreated = Date(cursor.getLong(5)),
+                            liters = if (cursor.isNull(6)) null else cursor.getDouble(6)
                         )
                     )
                 }
@@ -82,6 +90,7 @@ class LocalEntryStore(context: Context) :
                     put(COL_CURRENCY, entry.currency.code)
                     put(COL_TYPE, entry.type)
                     put(COL_DATE_CREATED, entry.dateCreated.time)
+                    if (entry.liters != null) put(COL_LITERS, entry.liters) else putNull(COL_LITERS)
                 }
                 val rowId = db.insertWithOnConflict(TABLE, null, values, SQLiteDatabase.CONFLICT_IGNORE)
                 // -1 with CONFLICT_IGNORE means the id already exists; anything
@@ -99,7 +108,7 @@ class LocalEntryStore(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "ripple_effect.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
         private const val TABLE = "submitted_entries"
         private const val COL_ID = "id"
         private const val COL_DESCRIPTION = "description"
@@ -107,5 +116,6 @@ class LocalEntryStore(context: Context) :
         private const val COL_CURRENCY = "currency"
         private const val COL_TYPE = "type"
         private const val COL_DATE_CREATED = "date_created"
+        private const val COL_LITERS = "liters"
     }
 }
