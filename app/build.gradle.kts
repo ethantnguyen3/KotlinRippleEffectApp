@@ -10,7 +10,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.rippleeffect"
+        applicationId = "org.rippleeffect.accounting"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
