@@ -33,10 +33,10 @@
 
     <!-- Report tab -->
     <string name="water_sales_accounting">Uhasibu wa Mauzo ya Maji</string>
-    <string name="costs">Gharama</string>
-    <string name="profit">Faida</string>
-    <string name="badge_expenses">Matumizi</string>
-    <string name="badge_income">Mapato</string>
+    <string name="costs">Matumizi</string>
+    <string name="profit">Mapato</string>
+    <string name="badge_expenses">Pesa inayotoka</string>
+    <string name="badge_income">Pesa inayoingia</string>
     <string name="select_currency">Chagua Sarafu</string>
     <string name="currency_usd">Dola ya Marekani</string>
     <string name="currency_gtq">Quetzal</string>
@@ -58,8 +58,8 @@
     <string name="recent_records">Rekodi za Hivi Karibuni</string>
     <string name="report">Ripoti</string>
     <string name="print">Chapisha</string>
-    <string name="total_costs">Jumla ya Gharama:</string>
-    <string name="total_profit">Jumla ya Faida:</string>
+    <string name="total_costs">Jumla ya Matumizi:</string>
+    <string name="total_profit">Jumla ya Mapato:</string>
     <string name="net_benefit">Faida Halisi:</string>
     <string name="breakdown">Mchanganuo</string>
     <string name="summary_report_optional">Muhtasari wa Ripoti (si lazima)</string>
@@ -79,7 +79,7 @@
     <string name="report_date_pattern">dd-MM-yy</string>
     <string name="report_name">Ripoti %1$s</string>
     <string name="report_accounting_summary">Muhtasari wa Uhasibu:</string>
-    <string name="report_net">Jumla Halisi:</string>
+    <string name="report_net">Faida Halisi:</string>
     <string name="report_breakdown">Mchanganuo:</string>
     <string name="report_user_summary">Muhtasari wa Mtumiaji:</string>
 
