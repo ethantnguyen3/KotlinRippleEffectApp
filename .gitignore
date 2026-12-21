@@ -56,3 +56,7 @@ app/build/
 
 # Jetifier
 jetified-*.*
+
+# Release signing secrets
+keystore.properties
+*.keystore
