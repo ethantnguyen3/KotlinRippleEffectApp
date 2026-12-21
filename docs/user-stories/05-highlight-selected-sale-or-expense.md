@@ -144,16 +144,18 @@ two buttons look and how they are announced.
       `add_expense` and `transaction_type_question` exist in all four
       languages.
 - [x] T6. Copy this story into `docs/user-stories/` in the repository.
-- [ ] T7. Build and run all unit tests.
-- [ ] T8. Verify on the emulator: (a) on opening the Report tab, both
+- [x] T7. Build and run all unit tests.
+- [x] T8. Verify on the emulator: (a) on opening the Report tab, both
       buttons show the Ready look; (b) tapping + Sale shows it Selected
       (dark green, check mark) and - Expense Muted, with the sale fields;
       (c) tapping - Expense swaps the looks on the same tap and shows the
       expense fields, with the description and amount kept; (d) tapping the
       selected button again changes nothing; (e) Edit on an expense record
       selects - Expense; (f) in Spanish, Portuguese and Swahili the labels
-      fit and the looks are the same; (g) TalkBack (or the accessibility
-      tree) reports one button as selected.
+      fit and the looks are the same; (g) the accessibility tree reports
+      the picked button as checked and the other as not checked (Compose
+      reports the `selected` flag as `checked` outside tabs), and TalkBack
+      says "Selected".
 
 ## Logical review
 
@@ -210,3 +212,41 @@ emulator.
 | # | Mismatch found | Fix |
 |---|---|---|
 | 14 | T3 said to put a `selectable` click handler with the radio-button role on each `Button`. A `Button` already handles its own tap, so this would stack two tap targets on one button, and TalkBack could read it twice. | Each button keeps its own tap and adds only a `selected` flag; the row is still a `selectableGroup`. TalkBack still says "Selected" for the picked button (How it will work 6 and T3 updated). |
+
+### Pass 7 (during verification, T8)
+
+| # | Mismatch found | Fix |
+|---|---|---|
+| 15 | T8g expected `selected="true"` in the accessibility dump. Compose reports the `selected` flag as `checked` on anything that is not a tab, so the dump shows `checked="true"` on the picked button and `checked="false"` on the other. | Reworded T8g. TalkBack still says "Selected", which is what the story needs. |
+
+## Verification (T7–T8)
+
+Run on the Android emulator on your PC on the PR branch
+(`claude/project-thread-kr7u90`). To get past sign-in, a temporary local
+change was made and undone afterwards; nothing was committed.
+
+Unit tests: 23 of 23 passed, including `TransactionTypeToggleTest` 5 of 5,
+`StringResourcesTest` 6 of 6, `FinancialTermsTest` 4 of 4 and `LitersTest`
+8 of 8. `assembleDebug` passed.
+
+| Check | Result |
+|---|---|
+| a) On opening, both buttons show the Ready look, neither picked | Pass |
+| b) + Sale: solid dark green, white text, check mark; - Expense gray; sale fields shown | Pass |
+| c) With "Pump repair" and 25 typed, - Expense swaps the looks on the same tap and keeps the description and amount | Pass |
+| d) Tapping - Expense again changes nothing (screenshots identical) | Pass |
+| e) After switching to + Sale, Edit on the saved expense selects - Expense again | Pass |
+| f) Spanish (Venta / Gasto), Portuguese (Venda / Despesa), Swahili (Mauzo / Matumizi): labels fit, same looks | Pass |
+| g) Accessibility dump: picked button `checked="true"`, other `checked="false"`; TalkBack says "Selected" | Pass |
+
+Definition of done: met. Screenshots are on the test PC in
+`Pictures\story05-screens\` (`f-montage-all-languages.png` shows all three
+languages).
+
+Noted, outside this story:
+- The **Save** button under the form still uses the brighter green and red,
+  so it is lighter than the picked type button (Limits: only the type
+  buttons change).
+- The first language switch put the type back to "nothing picked", because
+  changing language rebuilds the screen (Limits: the pick is not kept when
+  the tab is rebuilt). Later switches kept it.
