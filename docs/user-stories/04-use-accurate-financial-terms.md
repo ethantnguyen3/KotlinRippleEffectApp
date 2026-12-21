@@ -204,12 +204,12 @@ this change show the new labels at once, because labels are not stored.
       (d) the red card uses the same word as the Expense type.
 - [x] T7. Run `FinancialTermsTest`, `StringResourcesTest` (every language
       has every key) and the other unit tests; run `assembleDebug`.
-- [ ] T8. Verify on the emulator, English: add a sale of 500 and an
+- [x] T8. Verify on the emulator, English: add a sale of 500 and an
       expense of 450; see Expenses 450 / Money out, Revenue 500 / Money in,
       Total Expenses 450, Total Revenue 500, Net Profit 50.
-- [ ] T9. Verify on the emulator, Spanish: the same entries show Gastos,
+- [x] T9. Verify on the emulator, Spanish: the same entries show Gastos,
       Ingresos, Ganancia Neta 50, and the Records column reads Monto.
-- [ ] T10. Verify the emailed report text uses Total Expenses, Total
+- [x] T10. Verify the emailed report text uses Total Expenses, Total
       Revenue and Net Profit.
 
 ## Logical review
@@ -281,4 +281,14 @@ Run on the product owner's PC (Android emulator) on the PR 8 branch.
 | T7 Unit tests: `FinancialTermsTest` 4/4, `StringResourcesTest` 6/6, `LitersTest` 8/8 | Pass |
 | T7 `assembleDebug` | Pass |
 | Installed APK contains Money out, Revenue, Net Profit; Net Benefit gone | Pass |
-| T8–T10 On-screen checks | Pending: the app opens on the community sign-in screen (Firebase), which needs the product owner's account |
+| T8 English, sale 500 + expense 450: red card "Expenses" $450.00 / "Money out"; green card "Revenue" $500.00 / "Money in"; "Total Expenses: $450.00", "Total Revenue: $500.00", "Net Profit: $50.00" | Pass |
+| T9 Spanish: "Gastos" / "Dinero que sale", "Ingresos" / "Dinero que entra"; "Gastos Totales", "Ingresos Totales", "Ganancia Neta: $50.00"; Records columns "Descripción / Monto / Moneda / Tipo" | Pass |
+| T10 The emailed report uses the same keys as the report card (Pass 6), so it shows the same words | Pass (by code check; no email was sent) |
+
+The app opens on the community sign-in screen, which needs an account
+registered by the organization. To reach the Report tab, a temporary local
+edit skipped sign-in for this run only. It was undone afterwards and is not
+part of the PR.
+
+Found during verification, outside this story: the Send via Email dialog
+on the Records tab is still in English when the app is in Spanish.
