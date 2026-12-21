@@ -33,10 +33,10 @@
 
     <!-- Report tab -->
     <string name="water_sales_accounting">Contabilidade de Vendas de Água</string>
-    <string name="costs">Custos</string>
-    <string name="profit">Lucro</string>
-    <string name="badge_expenses">Despesas</string>
-    <string name="badge_income">Receita</string>
+    <string name="costs">Despesas</string>
+    <string name="profit">Receita</string>
+    <string name="badge_expenses">Dinheiro que sai</string>
+    <string name="badge_income">Dinheiro que entra</string>
     <string name="select_currency">Selecionar moeda</string>
     <string name="currency_usd">Dólar americano</string>
     <string name="currency_gtq">Quetzal</string>
@@ -58,9 +58,9 @@
     <string name="recent_records">Registros recentes</string>
     <string name="report">Relatório</string>
     <string name="print">Imprimir</string>
-    <string name="total_costs">Custos totais:</string>
-    <string name="total_profit">Lucro total:</string>
-    <string name="net_benefit">Benefício líquido:</string>
+    <string name="total_costs">Despesas totais:</string>
+    <string name="total_profit">Receita total:</string>
+    <string name="net_benefit">Lucro líquido:</string>
     <string name="breakdown">Detalhamento</string>
     <string name="summary_report_optional">Resumo do relatório (opcional)</string>
     <string name="summary_placeholder">Escreva o resumo do seu relatório aqui…</string>
@@ -79,7 +79,7 @@
     <string name="report_date_pattern">dd-MM-yy</string>
     <string name="report_name">Relatório %1$s</string>
     <string name="report_accounting_summary">Resumo contábil:</string>
-    <string name="report_net">Líquido:</string>
+    <string name="report_net">Lucro líquido:</string>
     <string name="report_breakdown">Detalhamento:</string>
     <string name="report_user_summary">Resumo do usuário:</string>
 
