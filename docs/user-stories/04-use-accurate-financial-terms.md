@@ -70,11 +70,10 @@ Also fixed in code, not in the strings files: the emailed CSV header
 read by spreadsheets), and the stored entry types `Sale` / `Expense` never
 change, so old entries, filters and Data Connect keep working.
 
-### Word changes (proposed, waiting for the product owner)
+### Word changes (approved by the product owner)
 
 The definition of done is "altered to requested words". The product owner
-has not yet given the list, so this is the recommended mapping. Any row
-the product owner replaces wins.
+chose this mapping on 21 December 2026.
 
 | Key | Today (en) | Proposed en | es | pt | sw |
 |---|---|---|---|---|---|
@@ -114,11 +113,11 @@ Nothing new. Saved entries keep `Sale` / `Expense`; amounts are untouched.
 
 - [x] T1. Inventory every financial term in English, Spanish, Portuguese
       and Swahili (table above).
-- [ ] T2. Get the requested words from the product owner (or approval of
+- [x] T2. Get the requested words from the product owner (or approval of
       the proposed mapping).
-- [ ] T3. Change the strings in `values`, `values-es`, `values-pt`,
+- [x] T3. Change the strings in `values`, `values-es`, `values-pt`,
       `values-sw`.
-- [ ] T4. `FinancialTermsTest`: the sales total is never labelled
+- [x] T4. `FinancialTermsTest`: the sales total is never labelled
       profit; expenses use one word; screen and email use the same
       net-profit label; every language has the new text.
 - [ ] T5. `StringResourcesTest` and `assembleDebug` pass.
