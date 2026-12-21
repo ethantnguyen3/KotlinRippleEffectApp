@@ -73,7 +73,8 @@ object AppColors {
 }
 
 // liters: liters of water sold (sales only, story 03). null when not entered and for expenses.
-data class AccountingEntry(val id: String = UUID.randomUUID().toString(), var type: String, var amount: Double, val isExpense: Boolean, val liters: Double? = null)
+// date: the day the sale or expense happened, picked by user.
+data class AccountingEntry(val id: String = UUID.randomUUID().toString(), var type: String, var amount: Double, val isExpense: Boolean, val liters: Double? = null, val date: Date = Date())
 data class SavedReport(val id: String = UUID.randomUUID().toString(), var name: String, val dateCreated: Date, var status: ReportStatus, val owner: String, var content: String = "")
 enum class ReportStatus { COMPLETED, IN_PROGRESS, DRAFT }
 enum class Currency(val code: String, val symbol: String, @StringRes val nameRes: Int) {
@@ -229,6 +230,17 @@ fun RippleEffectApp() {
     var loadVersion by remember { mutableIntStateOf(0) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var language by remember { mutableStateOf<String?>(null) }
+    // false until the login screen's Continue is tapped
+    // firebase remembers who signed in, so returning users skip the login screen
+    var signedIn by remember { mutableStateOf(AuthRepository.currentUser != null) }
+    // null = still checking, false = signed in but not linked to a community yet, true = ready
+    var hasCommunity by remember { mutableStateOf<Boolean?>(null) }
+    // the community verified on the first screen, waiting for its login to be made
+    var pendingCommunity by remember { mutableStateOf<Community?>(null) }
+    // shows the "contact your organization administrator" screen
+    var showNotFound by remember { mutableStateOf(false) }
+    // false until the email link is tapped. nothing goes to firestore before that
+    var emailVerified by remember { mutableStateOf(AuthRepository.isEmailVerified) }
     val accountingEntries = remember { mutableStateListOf<AccountingEntry>() }
     val savedReports = remember { mutableStateListOf(
         SavedReport(name = "Annual Audit", dateCreated = Date(), status = ReportStatus.COMPLETED, owner = "John Doe", content = "Initial report content..."),
@@ -263,8 +275,50 @@ fun RippleEffectApp() {
         }
     }
 
-    ProvideAppLanguage(language) {
-        Crossfade(targetState = lifecycleState, label = "AppTransition") { state ->
+    // after every sign-in, check whether this account is linked to a community
+    // verification emails go out in the app's language
+    // no pick yet (null) means the phone's language, same as the screens
+    LaunchedEffect(language) { AuthRepository.setLanguage(language ?: Locale.getDefault().language) }
+
+    LaunchedEffect(signedIn, pendingCommunity, emailVerified) {
+        val uid = AuthRepository.currentUser?.uid
+        if (!signedIn || uid == null) return@LaunchedEffect
+        // don't check or connect anything in firestore until the email is verified
+        if (!emailVerified) return@LaunchedEffect
+        hasCommunity = null
+        val linked = CommunityRepository.isLinked(uid).getOrDefault(false)
+        val pending = pendingCommunity
+        hasCommunity = when {
+            linked -> true
+            // doc step 6: connect the new login to the community from the first screen
+            pending != null -> CommunityRepository.link(uid, pending).isSuccess.also { if (!it) pendingCommunity = null }
+            else -> false
+        }
+    }
+
+        ProvideAppLanguage(language) {
+            if (signedIn && !emailVerified) {
+                VerifyEmailScreen(
+                    email = AuthRepository.currentUser?.email ?: "",
+                    onVerified = { emailVerified = true },
+                    onUseDifferentAccount = { AuthRepository.signOut(); signedIn = false; hasCommunity = null }
+                )
+        } else if (signedIn && hasCommunity == null) {
+                LoadingScreen()
+        } else if (showNotFound) {
+            CommunityNotFoundScreen(onBack = { showNotFound = false })
+        } else if (!signedIn && pendingCommunity != null) {
+            AccountScreen(
+                community = pendingCommunity!!,
+                onSignedIn = { signedIn = true; emailVerified = AuthRepository.isEmailVerified },
+                onBack = { pendingCommunity = null }
+            )
+        } else if (!signedIn || hasCommunity != true) {
+            LoginScreen(
+                onVerified = { pendingCommunity = it },
+                onNotFound = { showNotFound = true }
+            )
+        } else Crossfade(targetState = lifecycleState, label = "AppTransition") { state ->
             when (state) {
                 AppLifecycle.INITIALIZING -> LoadingScreen()
                 AppLifecycle.ERROR -> RetryScreen { loadVersion += 1 }
@@ -273,7 +327,8 @@ fun RippleEffectApp() {
                     onLanguageChange = { language = it },
                     entries = accountingEntries, reports = savedReports,
                     submittedEntries = submittedEntries,
-                    entryStore = entryStore
+                    entryStore = entryStore,
+                    onSignOut = { AuthRepository.signOut(); signedIn = false; hasCommunity = null; pendingCommunity = null; emailVerified = false }
                 )
             }
         }
@@ -303,7 +358,8 @@ fun MainContent(
     entries: MutableList<AccountingEntry>,
     reports: MutableList<SavedReport>,
     submittedEntries: MutableList<SubmittedEntry>,
-    entryStore: LocalEntryStore
+    entryStore: LocalEntryStore,
+    onSignOut: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var reportToEmail by remember { mutableStateOf<SavedReport?>(null) }
@@ -408,7 +464,7 @@ fun MainContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
     Row(verticalAlignment = Alignment.CenterVertically) { 
         Image(
             painter = painterResource(id = R.drawable.ripple_logo), // Make sure this matches your file name
@@ -423,7 +479,8 @@ fun MainContent(
         ) 
     } 
 },
-                actions = { Box(Modifier.padding(end = 16.dp).size(32.dp).clip(CircleShape).background(AppColors.UserIconBg), contentAlignment = Alignment.Center) { Text("e", color = AppColors.UserIconText, fontWeight = FontWeight.Bold) } },
+                // tap the avatar to sign out (temporary until there's a profile screen)
+                actions = { Box(Modifier.padding(end = 16.dp).size(32.dp).clip(CircleShape).background(AppColors.UserIconBg).clickable { onSignOut() }, contentAlignment = Alignment.Center) { Text("e", color = AppColors.UserIconText, fontWeight = FontWeight.Bold) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = AppColors.Surface)
             )
         },
@@ -444,16 +501,16 @@ fun MainContent(
                         currentCurrency = currency
                         entriesToEmail = currentEntries
                         reportToEmail = newReport
-                        val now = System.currentTimeMillis()
                         // One millisecond apart so the newest-first order on screen is the
                         // same after a restart (last entry added shows at the top).
+                        // starts from the date the user picked instead of the submit time
                         val newEntries = currentEntries.mapIndexed { index, entry ->
                             SubmittedEntry(
                                 description = entry.type,
                                 amount = entry.amount,
                                 currency = currency,
                                 type = if (entry.isExpense) TYPE_EXPENSE else TYPE_SALE,
-                                dateCreated = Date(now + index),
+                                dateCreated = Date(entry.date.time + index),
                                 liters = if (entry.isExpense) null else entry.liters
                             )
                         }
@@ -493,7 +550,23 @@ fun MainContent(
     }
 }
 
+// the date picker works in utc, these convert to and from the phone's time zone
+fun toPickerMillis(date: Date): Long {
+    val local = Calendar.getInstance().apply { time = date }
+    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear(); set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+    }.timeInMillis
+}
+
+fun fromPickerMillis(millis: Long): Date {
+    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = millis }
+    return Calendar.getInstance().apply {
+        clear(); set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+    }.time
+}
+
 // ==================== FEATURE: WATER SALES ACCOUNTING (ITEMS TAB) ====================
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WaterSalesAccountingScreen(
     onLanguageChange: (String) -> Unit,
@@ -508,6 +581,10 @@ fun WaterSalesAccountingScreen(
     var entryAmount by remember { mutableStateOf("") }
     var entryLiters by remember { mutableStateOf("") }
     var litersError by remember { mutableStateOf(false) }
+    // null = nothing picked yet, false = sale, true = expense
+    var isExpense by remember { mutableStateOf<Boolean?>(null) }
+    var entryDate by remember { mutableStateOf(Date()) }       // defaults to today
+    var showDatePicker by remember { mutableStateOf(false) }   // is the calendar open?
     val litersSold = entries.filter { !it.isExpense }.sumOf { it.liters ?: 0.0 }
     val context = LocalContext.current
 
@@ -566,31 +643,90 @@ fun WaterSalesAccountingScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.data_entry), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(value = entryType, onValueChange = { entryType = it }, label = { Text(stringResource(R.string.description)) }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = entryAmount, onValueChange = { entryAmount = it }, label = { Text(stringResource(R.string.amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                    // Liters of water sold (story 03). Optional; only kept for sales.
-                    OutlinedTextField(
-                        value = entryLiters,
-                        onValueChange = { entryLiters = it; litersError = false },
-                        label = { Text(stringResource(R.string.liters_sold_label)) },
-                        supportingText = { Text(stringResource(if (litersError) R.string.liters_invalid else R.string.liters_hint)) },
-                        isError = litersError,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                    )
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { if (entryType.isNotBlank()) { entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = true)); entryType = ""; entryAmount = ""; entryLiters = ""; litersError = false } }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.ErrorRed), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_expense)) }
-                        Button(onClick = {
-                            if (entryType.isNotBlank()) {
-                                parseLitersInput(entryLiters)
-                                    .onSuccess { liters ->
-                                        entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = false, liters = liters))
-                                        entryType = ""; entryAmount = ""; entryLiters = ""; litersError = false
-                                    }
-                                    .onFailure { litersError = true }
-                            }
-                        }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.SuccessGreen), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.add_sale)) }
+                    Text(stringResource(R.string.transaction_type_question), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AppColors.TextSecondary)
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { isExpense = false },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isExpense == false) AppColors.SuccessGreen else AppColors.Border,
+                                contentColor = if (isExpense == false) Color.White else AppColors.TextSecondary
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.add_sale))}
+
+                        Button(
+                            onClick = { isExpense = true },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isExpense == true) AppColors.ErrorRed else AppColors.Border,
+                                contentColor = if (isExpense == true) Color.White else AppColors.TextSecondary
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(R.string.add_expense)) }
+                    }
+                    // A little space after the Row to avoid collision with description box
+                    Spacer(Modifier.height(12.dp))
+
+                    // Date box, shared by sale and expense
+                    if(isExpense != null) {
+                        OutlinedTextField(
+                            value = SimpleDateFormat("MMM d, yyyy", LocalConfiguration.current.locales[0]).format(entryDate),
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.date)) },
+                            trailingIcon = { IconButton(onClick = { showDatePicker = true }) { Icon(Icons.Default.DateRange, null) } },
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                        )
+                    }
+
+                    // calendar popup, opens when the date icon is tapped
+                    if (showDatePicker) {
+                        val pickerState = rememberDatePickerState(initialSelectedDateMillis = toPickerMillis(entryDate))
+                        DatePickerDialog(
+                            onDismissRequest = { showDatePicker = false },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    pickerState.selectedDateMillis?.let { entryDate = fromPickerMillis(it) }
+                                    showDatePicker = false
+                                }) { Text(stringResource(R.string.ok)) }
+                            },
+                            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) } }
+                        ) { DatePicker(state = pickerState) }
+                    }
+                    // only show the boxes for the type that was picked
+                    when (isExpense) {
+                        false -> {
+                            OutlinedTextField(value = entryType, onValueChange = { entryType = it }, label = { Text(stringResource(R.string.customer_name)) }, modifier = Modifier.fillMaxWidth())
+                            // Liters of water sold (story 03). Optional; only kept for sales.
+                            OutlinedTextField(
+                                value = entryLiters,
+                                onValueChange = { entryLiters = it; litersError = false },
+                                label = { Text(stringResource(R.string.liters_sold_label)) },
+                                supportingText = { Text(stringResource(if (litersError) R.string.liters_invalid else R.string.liters_hint)) },
+                                isError = litersError,
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                            )
+                            OutlinedTextField(value = entryAmount, onValueChange = { entryAmount = it }, label = { Text(stringResource(R.string.sale_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            // save a sale (peter's old + sale button logic)
+                            Button(onClick = {
+                                if (entryType.isNotBlank()) {
+                                    parseLitersInput(entryLiters)
+                                        .onSuccess { liters ->
+                                            entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = false, liters = liters, date = entryDate))
+                                            entryType = ""; entryAmount = ""; entryLiters = ""; litersError = false; entryDate = Date()
+                                        }
+                                        .onFailure { litersError = true }
+                                }
+                            }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.SuccessGreen), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.save)) }
+                        }
+                        true -> {
+                            OutlinedTextField(value = entryType, onValueChange = { entryType = it }, label = { Text(stringResource(R.string.expense_type)) }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = entryAmount, onValueChange = { entryAmount = it }, label = { Text(stringResource(R.string.expense_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            // save an expense (peter's old - expense button logic)
+                            Button(onClick = { if (entryType.isNotBlank()) { entries.add(AccountingEntry(type = entryType, amount = entryAmount.toDoubleOrNull() ?: 0.0, isExpense = true, date = entryDate)); entryType = ""; entryAmount = ""; entryLiters = ""; litersError = false; entryDate = Date() } }, colors = ButtonDefaults.buttonColors(containerColor = AppColors.ErrorRed), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(stringResource(R.string.save)) }
+                        }
+                        null -> {}
                     }
                     if (entries.isNotEmpty()) {
                         Spacer(Modifier.height(24.dp))
@@ -600,7 +736,7 @@ fun WaterSalesAccountingScreen(
                                 Text(entry.type, Modifier.weight(1f), fontSize = 14.sp)
                                 entry.liters?.let { Text(stringResource(R.string.liters_value, formatLiters(it)), fontSize = 13.sp, color = AppColors.TextSecondary, modifier = Modifier.padding(end = 8.dp)) }
                                 Text("${selectedCurrency.symbol}${entry.amount}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                IconButton(onClick = { entryType = entry.type; entryAmount = entry.amount.toString(); entryLiters = entry.liters?.let { formatLiters(it).replace(",", "") } ?: ""; litersError = false; entries.remove(entry) }) { Icon(Icons.Default.Edit, stringResource(R.string.edit), Modifier.size(18.dp)) }
+                                IconButton(onClick = { isExpense = entry.isExpense; entryDate = entry.date; entryType = entry.type; entryAmount = entry.amount.toString(); entryLiters = entry.liters?.let { formatLiters(it).replace(",", "") } ?: ""; litersError = false; entries.remove(entry) }) { Icon(Icons.Default.Edit, stringResource(R.string.edit), Modifier.size(18.dp)) }
                                 IconButton(onClick = { entries.remove(entry) }) { Icon(Icons.Default.Delete, stringResource(R.string.delete), Modifier.size(18.dp), tint = AppColors.ErrorRed) }
                             }
                         }

@@ -13,7 +13,20 @@
           "package_name": "com.example.rippleeffect"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "13354063869-g11bla29mcia6flk49uk2ot587dsotgj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.rippleeffect",
+            "certificate_hash": "181e08007778acb444a294f5a970b4247070298e"
+          }
+        },
+        {
+          "client_id": "13354063869-f12d7flbl73nfqtosodfmj4jm2v5c8jm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA2bInk-jEbm_SLTGnAMKQo-9t3QspzNuc"
@@ -21,7 +34,41 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "13354063869-f12d7flbl73nfqtosodfmj4jm2v5c8jm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:13354063869:android:663075643d2a425afe2b94",
+        "android_client_info": {
+          "package_name": "org.rippleeffect.accounting"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "13354063869-f12d7flbl73nfqtosodfmj4jm2v5c8jm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2bInk-jEbm_SLTGnAMKQo-9t3QspzNuc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "13354063869-f12d7flbl73nfqtosodfmj4jm2v5c8jm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
