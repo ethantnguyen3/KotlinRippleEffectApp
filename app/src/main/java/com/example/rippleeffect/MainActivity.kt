@@ -70,6 +70,11 @@ object AppColors {
     val ErrorRed = Color(0xFFF0554C)
     val WarningYellow = Color(0xFFFBBF24)
     val CardBackground = Color(0xFFF5F5F5)
+    // Sale / Expense type buttons (story 05): darker green and red so white text is readable
+    val SaleSelected = Color(0xFF047857)
+    val ExpenseSelected = Color(0xFFB91C1C)
+    val MutedFill = Color(0xFFEFEFEF)
+    val MutedText = Color(0xFF616161)
 }
 
 // liters: liters of water sold (sales only, story 03). null when not entered and for expenses.
@@ -644,25 +649,8 @@ fun WaterSalesAccountingScreen(
                     Text(stringResource(R.string.data_entry), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.transaction_type_question), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AppColors.TextSecondary)
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { isExpense = false },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isExpense == false) AppColors.SuccessGreen else AppColors.Border,
-                                contentColor = if (isExpense == false) Color.White else AppColors.TextSecondary
-                            ),
-                            modifier = Modifier.weight(1f)
-                        ) { Text(stringResource(R.string.add_sale))}
-
-                        Button(
-                            onClick = { isExpense = true },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isExpense == true) AppColors.ErrorRed else AppColors.Border,
-                                contentColor = if (isExpense == true) Color.White else AppColors.TextSecondary
-                            ),
-                            modifier = Modifier.weight(1f)
-                        ) { Text(stringResource(R.string.add_expense)) }
-                    }
+                    // Sale / Expense picker: selected one highlighted, other muted (story 05)
+                    TransactionTypeToggle(isExpense = isExpense, onSelect = { isExpense = it })
                     // A little space after the Row to avoid collision with description box
                     Spacer(Modifier.height(12.dp))
 
