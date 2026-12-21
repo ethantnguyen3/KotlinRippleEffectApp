@@ -33,10 +33,10 @@
 
     <!-- Report tab -->
     <string name="water_sales_accounting">Water Sales Accounting</string>
-    <string name="costs">Costs</string>
-    <string name="profit">Profit</string>
-    <string name="badge_expenses">Expenses</string>
-    <string name="badge_income">Income</string>
+    <string name="costs">Expenses</string>
+    <string name="profit">Revenue</string>
+    <string name="badge_expenses">Money out</string>
+    <string name="badge_income">Money in</string>
     <string name="select_currency">Select Currency</string>
     <string name="currency_usd">US Dollar</string>
     <string name="currency_gtq">Quetzal</string>
@@ -58,9 +58,9 @@
     <string name="recent_records">Recent Records</string>
     <string name="report">Report</string>
     <string name="print">Print</string>
-    <string name="total_costs">Total Costs:</string>
-    <string name="total_profit">Total Profit:</string>
-    <string name="net_benefit">Net Benefit:</string>
+    <string name="total_costs">Total Expenses:</string>
+    <string name="total_profit">Total Revenue:</string>
+    <string name="net_benefit">Net Profit:</string>
     <string name="breakdown">Breakdown</string>
     <string name="summary_report_optional">Summary Report (optional)</string>
     <string name="summary_placeholder">Write your summary report here…</string>
@@ -79,7 +79,7 @@
     <string name="report_date_pattern">MM-dd-yy</string>
     <string name="report_name">Report %1$s</string>
     <string name="report_accounting_summary">Accounting Summary:</string>
-    <string name="report_net">Net:</string>
+    <string name="report_net">Net Profit:</string>
     <string name="report_breakdown">Breakdown:</string>
     <string name="report_user_summary">User Summary:</string>
 
