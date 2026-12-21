@@ -202,7 +202,7 @@ this change show the new labels at once, because labels are not stored.
       never contain the word for profit in that language;
       (c) the screen and email net labels are the same;
       (d) the red card uses the same word as the Expense type.
-- [ ] T7. Run `FinancialTermsTest`, `StringResourcesTest` (every language
+- [x] T7. Run `FinancialTermsTest`, `StringResourcesTest` (every language
       has every key) and the other unit tests; run `assembleDebug`.
 - [ ] T8. Verify on the emulator, English: add a sale of 500 and an
       expense of 450; see Expenses 450 / Money out, Revenue 500 / Money in,
@@ -274,4 +274,11 @@ No mismatches found.
 
 ## Verification (T7–T10)
 
-Waiting for the emulator run on the product owner's laptop.
+Run on the product owner's PC (Android emulator) on the PR 8 branch.
+
+| Check | Result |
+|---|---|
+| T7 Unit tests: `FinancialTermsTest` 4/4, `StringResourcesTest` 6/6, `LitersTest` 8/8 | Pass |
+| T7 `assembleDebug` | Pass |
+| Installed APK contains Money out, Revenue, Net Profit; Net Benefit gone | Pass |
+| T8–T10 On-screen checks | Pending: the app opens on the community sign-in screen (Firebase), which needs the product owner's account |
