@@ -35,10 +35,10 @@
 
     <!-- Report tab -->
     <string name="water_sales_accounting">Contabilidad de Ventas de Agua</string>
-    <string name="costs">Costos</string>
-    <string name="profit">Ganancias</string>
-    <string name="badge_expenses">Gastos</string>
-    <string name="badge_income">Ingresos</string>
+    <string name="costs">Gastos</string>
+    <string name="profit">Ingresos</string>
+    <string name="badge_expenses">Dinero que sale</string>
+    <string name="badge_income">Dinero que entra</string>
     <string name="select_currency">Seleccionar Moneda</string>
     <string name="currency_usd">Dólar EEUU</string>
     <string name="currency_gtq">Quetzal</string>
@@ -51,7 +51,7 @@
     <string name="expense_amount">Monto del gasto</string>
     <string name="save">Guardar</string>
     <string name="description">Descripción</string>
-    <string name="amount">Cantidad</string>
+    <string name="amount">Monto</string>
     <string name="currency">Moneda</string>
     <string name="type">Tipo</string>
     <string name="date">Fecha</string>
@@ -60,9 +60,9 @@
     <string name="recent_records">Registros Recientes</string>
     <string name="report">Informe</string>
     <string name="print">Imprimir</string>
-    <string name="total_costs">Costos Totales:</string>
-    <string name="total_profit">Ganancias Totales:</string>
-    <string name="net_benefit">Beneficio Neto:</string>
+    <string name="total_costs">Gastos Totales:</string>
+    <string name="total_profit">Ingresos Totales:</string>
+    <string name="net_benefit">Ganancia Neta:</string>
     <string name="breakdown">Desglose</string>
     <string name="summary_report_optional">Resumen del Informe (opcional)</string>
     <string name="summary_placeholder">Escriba su informe de resumen aquí…</string>
@@ -81,7 +81,7 @@
     <string name="report_date_pattern">dd-MM-yy</string>
     <string name="report_name">Informe %1$s</string>
     <string name="report_accounting_summary">Resumen de Contabilidad:</string>
-    <string name="report_net">Neto:</string>
+    <string name="report_net">Ganancia Neta:</string>
     <string name="report_breakdown">Desglose:</string>
     <string name="report_user_summary">Resumen del Usuario:</string>
 
