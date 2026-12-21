@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English: default and fallback language. Source text for all translations. -->
+<resources>
+    <string name="app_name" translatable="false">Ripple Effect</string>
+
+    <!-- General -->
+    <string name="logo_content_description">Ripple Effect logo</string>
+    <string name="retry_message">Could not load network resources</string>
+    <string name="retry">Retry</string>
+    <string name="greeting">Hello, how are you?</string>
+    <string name="tab_report">Report</string>
+    <string name="tab_table">Records</string>
+    <string name="send">Send</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="unknown_error">Unknown error</string>
+
+    <!-- Email dialogs -->
+    <string name="email_draft_created_title">Draft Created</string>
+    <string name="email_failed_title">Failed to Open</string>
+    <string name="email_draft_created_message">Your email app has been opened. Please press \'Send\' inside the app.</string>
+    <string name="email_failed_message">Could not prepare email: %1$s</string>
+    <string name="got_it">Got it</string>
+    <string name="send_via_email">Send via Email</string>
+    <string name="enter_email">Enter your email address:</string>
+    <string name="email_label">Email</string>
+    <string name="invalid_email">Invalid email address</string>
+    <string name="email_subject">Ripple Effect Report: %1$s</string>
+    <string name="email_body">Please find attached the report for %1$s.</string>
+    <string name="email_chooser_title">Send Email…</string>
+
+    <!-- Report tab -->
+    <string name="water_sales_accounting">Water Sales Accounting</string>
+    <string name="costs">Costs</string>
+    <string name="profit">Profit</string>
+    <string name="badge_expenses">Expenses</string>
+    <string name="badge_income">Income</string>
+    <string name="select_currency">Select Currency</string>
+    <string name="currency_usd">US Dollar</string>
+    <string name="currency_gtq">Quetzal</string>
+    <string name="currency_hnl">Lempira</string>
+    <string name="data_entry">Data Entry</string>
+    <string name="transaction_type_question">What type of transaction are you recording?</string>
+    <string name="customer_name">Customer Name</string>
+    <string name="sale_amount">Sale Amount</string>
+    <string name="expense_type">Type of Expense</string>
+    <string name="expense_amount">Expense Amount</string>
+    <string name="save">Save</string>
+    <string name="description">Description</string>
+    <string name="amount">Amount</string>
+    <string name="currency">Currency</string>
+    <string name="type">Type</string>
+    <string name="date">Date</string>
+    <string name="add_expense">- Expense</string>
+    <string name="add_sale">+ Sale</string>
+    <string name="recent_records">Recent Records</string>
+    <string name="report">Report</string>
+    <string name="print">Print</string>
+    <string name="total_costs">Total Costs:</string>
+    <string name="total_profit">Total Profit:</string>
+    <string name="net_benefit">Net Benefit:</string>
+    <string name="breakdown">Breakdown</string>
+    <string name="summary_report_optional">Summary Report (optional)</string>
+    <string name="summary_placeholder">Write your summary report here…</string>
+    <string name="submit_report">Submit Report</string>
+    <string name="save_failed">Could not save entries on this device</string>
+
+    <!-- Liters of water (story 03) -->
+    <string name="liters">Liters</string>
+    <string name="liters_sold_label">Liters of water sold</string>
+    <string name="liters_hint">Optional. Saved with sales only.</string>
+    <string name="liters_invalid">Enter a number of liters (0 or more)</string>
+    <string name="liters_value">%1$s L</string>
+    <string name="total_liters_sold">Total water sold:</string>
+
+    <!-- Report text attached to the email -->
+    <string name="report_date_pattern">MM-dd-yy</string>
+    <string name="report_name">Report %1$s</string>
+    <string name="report_accounting_summary">Accounting Summary:</string>
+    <string name="report_net">Net:</string>
+    <string name="report_breakdown">Breakdown:</string>
+    <string name="report_user_summary">User Summary:</string>
+
+    <!-- Report list (data table) -->
+    <string name="records_zero">0 records</string>
+    <string name="data_table">Data Table</string>
+    <string name="filter">Filter</string>
+    <string name="email_button">Email</string>
+    <string name="export_title">Data Table Export</string>
+    <string name="export_generated">Generated: %1$s</string>
+    <string name="export_records">Records: %1$d</string>
+    <string name="export_name">Export-%1$s</string>
+    <string name="no_data_yet">No data yet</string>
+    <string name="no_data_hint">Submit a report in the Report tab</string>
+    <string name="no_results_filters">No results match the current filters</string>
+    <string name="type_sale">Sale</string>
+    <string name="type_expense">Expense</string>
+    <string name="sort_ascending">↑ Ascending</string>
+    <string name="sort_descending">↓ Descending</string>
+
+    <!-- Filters -->
+    <string name="add_filter">Add Filter</string>
+    <string name="add">Add</string>
+    <string name="clear_all">Clear All</string>
+    <string name="filter_and">AND</string>
+    <string name="filter_or">OR</string>
+    <string name="op_contains">contains</string>
+    <string name="op_equals">equals</string>
+    <string name="op_greater">&gt; (greater)</string>
+    <string name="op_less">&lt; (less)</string>
+    <string name="op_before">before</string>
+    <string name="op_after">after</string>
+    <string name="choose">Choose…</string>
+    <string name="search">Search…</string>
+
+    <!-- Saved reports screen (not shown on a tab today) -->
+    <string name="untitled_report">Untitled Report</string>
+    <string name="add_new_report">Add New Report</string>
+    <string name="saved_reports">Saved Reports</string>
+    <string name="delete_report">Delete Report</string>
+    <string name="delete_report_warning">WARNING: Are you sure you want to delete this report forever? You can never retrieve it again.</string>
+    <string name="delete_caps">DELETE</string>
+    <string name="cancel_caps">CANCEL</string>
+    <string name="editing_enabled">Editing Enabled</string>
+    <string name="enable_editing">Enable editing?</string>
+    <string name="view">View</string>
+    <string name="report_title_label">Report Title</string>
+    <string name="start_typing">Start typing your report…</string>
+    <string name="back">Back</string>
+    <string name="complete">Complete</string>
+    <string name="status_completed">COMPLETED</string>
+    <string name="status_in_progress">IN PROGRESS</string>
+
+    <plurals name="records_count">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+
+    <!-- login -->
+    <string name="login_tagline">Empowering communities through financial tracking.</string>
+    <string name="login_accounting">ACCOUNTING</string>
+    <string name="login_welcome">Welcome!</string>
+    <string name="login_subtitle">Sign in to your community account to manage your water business.</string>
+    <string name="login_company_code">Company Code</string>
+    <string name="login_company_code_hint">Enter your organization code</string>
+    <string name="login_company_code_help">Provided by your nonprofit organization.</string>
+    <string name="login_community_name">Community Name</string>
+    <string name="login_community_name_hint">Enter your community name</string>
+    <string name="login_country">Country</string>
+    <string name="login_country_hint">Select your country</string>
+    <string name="login_continue">Continue</string>
+    <string name="login_need_help">Need help accessing your account? Contact your organization administrator.</string>
+    <string name="login_footer">Ripple Effect Accounting • Community Financial Management</string>
+    <string name="login_error_missing">Please fill in all fields.</string>
+    <string name="country_kenya">Kenya</string>
+    <string name="country_tanzania">Tanzania</string>
+    <string name="country_guatemala">Guatemala</string>
+    <string name="country_honduras">Honduras</string>
+    <string name="country_ecuador">Ecuador</string>
+
+    <!-- login: account -->
+    <string name="login_email">Email</string>
+    <string name="login_email_hint">you@example.com</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_hint">At least 6 characters</string>
+    <string name="login_sign_in">Sign In</string>
+    <string name="login_switch_to_sign_in">Already have an account? Sign in</string>
+    <string name="login_switch_to_create">New community? Create an account</string>
+    <string name="login_error_email">Enter a valid email address.</string>
+    <string name="login_error_password_short">Password must be at least 6 characters.</string>
+    <string name="login_error_email_in_use">An account with this email already exists.</string>
+    <string name="login_error_wrong_credentials">Incorrect email or password.</string>
+    <string name="login_error_network">No internet connection. Please try again.</string>
+    <string name="login_error_generic">Something went wrong. Please try again.</string>
+
+    <!-- login: community check + create login -->
+    <string name="not_found_title">We couldn\'t verify your community</string>
+    <string name="not_found_body">The company code, community name, or country doesn\'t match a community registered with your organization. Please contact your organization administrator.</string>
+    <string name="account_title_create">Create your login</string>
+    <string name="account_title_sign_in">Sign in</string>
+    <string name="account_create_button">Create Login</string>
+
+    <!-- verify email -->
+    <string name="verify_title">Check your email</string>
+    <string name="verify_body">We sent a link to %1$s. Tap the link in that email, then come back and press the button below.</string>
+    <string name="verify_spam_hint">Don\'t see it? Check your spam or junk folder.</string>
+    <string name="verify_done_button">I\'ve verified my email</string>
+    <string name="verify_not_yet">Your email isn\'t verified yet. Tap the link in the email first.</string>
+    <string name="verify_resend">Resend email</string>
+    <string name="verify_resend_wait">Resend email (%1$d)</string>
+    <string name="verify_resent">Email sent again.</string>
+    <string name="verify_different_account">Use a different email</string>
+</resources>

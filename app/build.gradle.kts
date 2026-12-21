@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.example.rippleeffect"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.rippleeffect"
+        applicationId = "org.rippleeffect.accounting"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -43,6 +43,14 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    // Ship only the app's own languages. Libraries bring translations for many
+    // more (e.g. French); if those stay in the APK, Android treats them as
+    // supported, so a phone set to French-then-Spanish would get English
+    // app text instead of Spanish. Keep in step with res/xml/locales_config.xml.
+    androidResources {
+        localeFilters += listOf("en", "es", "sw", "pt")
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -58,6 +66,10 @@ android {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.11.0"))
     implementation("com.google.firebase:firebase-dataconnect")
+    
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
