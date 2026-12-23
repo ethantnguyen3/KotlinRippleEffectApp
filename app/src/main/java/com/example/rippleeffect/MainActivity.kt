@@ -625,8 +625,8 @@ fun WaterSalesAccountingScreen(
         item { Text(stringResource(R.string.water_sales_accounting), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = AppColors.TextPrimary) }
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AccountingSummaryCard(Modifier.weight(1f), stringResource(R.string.costs), stringResource(R.string.badge_expenses), cost, selectedCurrency, Color(0xFFFEE2E2), Color(0xFF991B1B))
                 AccountingSummaryCard(Modifier.weight(1f), stringResource(R.string.profit), stringResource(R.string.badge_income), income, selectedCurrency, Color(0xFFDCFCE7), Color(0xFF166534))
+                AccountingSummaryCard(Modifier.weight(1f), stringResource(R.string.costs), stringResource(R.string.badge_expenses), cost, selectedCurrency, Color(0xFFFEE2E2), Color(0xFF991B1B))
             }
         }
         item {
@@ -741,8 +741,8 @@ fun WaterSalesAccountingScreen(
                     }
                     Spacer(Modifier.height(16.dp))
                     Column(Modifier.fillMaxWidth().background(AppColors.CardBackground, RoundedCornerShape(8.dp)).padding(16.dp)) {
-                        ReportRow(stringResource(R.string.total_costs), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", cost)}")
                         ReportRow(stringResource(R.string.total_profit), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", income)}")
+                        ReportRow(stringResource(R.string.total_costs), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", cost)}")
                         ReportRow(stringResource(R.string.net_benefit), "${selectedCurrency.symbol}${String.format(Locale.US, "%.2f", income - cost)}")
                         ReportRow(stringResource(R.string.total_liters_sold), stringResource(R.string.liters_value, formatLiters(litersSold)))
                         if (entries.isNotEmpty()) {
